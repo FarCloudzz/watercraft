@@ -35,13 +35,14 @@ public class WikiController {
         this.wikiService = wikiService;
     }
 
-    /** 分页 + 搜索：query 同时匹配 keyword 与 title */
+    /** 分页 + 搜索：query 同时匹配 keyword 与 title；category 过滤分类（caritas / period） */
     @GetMapping("/entries")
     public Result<PageResult<WikiService.WikiSummary>> page(
             PageQuery pageQuery,
-            @RequestParam(required = false) String query) {
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) String category) {
         boolean anonymous = CurrentUserHolder.nullable() == null;
-        return Result.ok(wikiService.page(pageQuery, query, anonymous));
+        return Result.ok(wikiService.page(pageQuery, query, category, anonymous));
     }
 
     /** 后台编辑：按 id 取，含 contentMd 与 version */
@@ -96,6 +97,7 @@ public class WikiController {
         Long editorId = CurrentUserHolder.require().userId();
         return new WikiService.WikiCommand(
                 command.keyword(),
+                command.category(),
                 command.title(),
                 command.contentMd(),
                 command.remark(),

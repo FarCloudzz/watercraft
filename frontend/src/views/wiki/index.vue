@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getWikiEntries } from '@/api/wiki'
-import type { WikiSummary } from '@/types/wiki'
+import type { WikiCategory, WikiSummary } from '@/types/wiki'
 import { fromNow } from '@/utils/date'
 
 /**
@@ -21,6 +21,10 @@ const total = ref(0)
 const loading = ref(true)
 const errorMessage = ref('')
 
+const category = computed<WikiCategory>(() =>
+  route.meta.category === 'period' ? 'period' : 'caritas',
+)
+
 const keyword = computed(() => {
   const raw = route.query.q
   return typeof raw === 'string' ? raw : ''
@@ -37,6 +41,7 @@ async function load() {
       pageNum: 1,
       pageSize: PAGE_SIZE,
       query: keyword.value.trim() || undefined,
+      category: category.value,
     })
     entries.value = result.list
     total.value = result.total
@@ -60,6 +65,15 @@ function clearSearch() {
 }
 
 onMounted(load)
+
+// 切换分类（Caritas / 周期）时重新拉
+watch(
+  () => category.value,
+  () => {
+    searchInput.value = ''
+    load()
+  },
+)
 
 // route.query 变化时重新拉（搜索/清除都走这里）
 watch(
@@ -121,7 +135,7 @@ watch(
           <RouterLink
             v-for="entry in entries"
             :key="entry.id"
-            :to="{ name: 'wikiDetail', params: { keyword: entry.keyword } }"
+            :to="{ name: 'wikiDetail', params: { category: entry.category, keyword: entry.keyword } }"
             class="group flex flex-col rounded-xl border border-black/[0.08] bg-white p-3 transition hover:-translate-y-0.5 hover:shadow-md dark:border-white/[0.12] dark:bg-zinc-900"
           >
             <h2 class="text-sm font-semibold text-zinc-800 transition-colors group-hover:text-sky-600 lg:text-base dark:text-zinc-100 dark:group-hover:text-sky-400">

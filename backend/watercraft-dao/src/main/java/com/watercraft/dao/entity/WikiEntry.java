@@ -26,6 +26,9 @@ public class WikiEntry {
 
     private String keyword;
 
+    /** 分类：caritas / period，见 {@code WikiCategory} */
+    private String category;
+
     private String title;
 
     private String contentMd;

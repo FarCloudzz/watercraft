@@ -32,6 +32,7 @@ public class WikiServiceImpl implements WikiService {
     private static final int STATUS_DRAFT = 0;
     private static final int STATUS_PUBLISHED = 1;
     private static final int KEYWORD_MAX = 100;
+    private static final int CATEGORY_MAX = 20;
     private static final int EXCERPT_MAX = 80;
 
     private final WikiEntryMapper entryMapper;
@@ -50,10 +51,13 @@ public class WikiServiceImpl implements WikiService {
     }
 
     @Override
-    public PageResult<WikiSummary> page(PageQuery pageQuery, String query, boolean onlyPublished) {
+    public PageResult<WikiSummary> page(PageQuery pageQuery, String query, String category, boolean onlyPublished) {
         LambdaQueryWrapper<WikiEntry> wrapper = new LambdaQueryWrapper<>();
         if (onlyPublished) {
             wrapper.eq(WikiEntry::getStatus, STATUS_PUBLISHED);
+        }
+        if (StringUtils.hasText(category)) {
+            wrapper.eq(WikiEntry::getCategory, category.trim().toLowerCase(Locale.ROOT));
         }
         String keyword = StringUtils.hasText(query) ? query.trim() : null;
         if (keyword != null) {
@@ -105,9 +109,11 @@ public class WikiServiceImpl implements WikiService {
 
         WikiEntry entry = new WikiEntry();
         entry.setKeyword(keyword);
+        entry.setCategory(resolveCategory(command.category()));
         entry.setTitle(title);
         entry.setContentMd(nullToEmpty(command.contentMd()));
-        entry.setContentHtml(HtmlTitleUtils.stripLeadingTitle(markdownRenderer.render(entry.getContentMd()), title));
+        entry.setContentHtml(HtmlTitleUtils.stripLeadingTitle(
+                markdownRenderer.render(entry.getContentMd()), title));
         entry.setStatus(normalizeStatus(command.status()));
         entry.setAuthorId(command.editorId());
 
@@ -143,6 +149,8 @@ public class WikiServiceImpl implements WikiService {
         WikiEntry patch = new WikiEntry();
         patch.setId(id);
         patch.setKeyword(keyword);
+        patch.setCategory(resolveCategory(
+                StringUtils.hasText(command.category()) ? command.category() : existing.getCategory()));
         patch.setTitle(title);
         patch.setContentMd(contentMd);
         patch.setContentHtml(contentHtml);
@@ -201,6 +209,7 @@ public class WikiServiceImpl implements WikiService {
         return new WikiDetail(
                 row.getEntryId(),
                 entry == null ? null : entry.getKeyword(),
+                entry == null ? null : entry.getCategory(),
                 entry == null ? null : entry.getTitle(),
                 row.getContentMd(),
                 row.getContentHtml(),
@@ -240,6 +249,15 @@ public class WikiServiceImpl implements WikiService {
         return keyword;
     }
 
+    /** 分类为空默认 caritas；统一小写、限长 */
+    private String resolveCategory(String raw) {
+        String category = StringUtils.hasText(raw) ? raw.trim().toLowerCase(Locale.ROOT) : CATEGORY_CARITAS;
+        if (category.length() > CATEGORY_MAX) {
+            throw new BizException(400, "分类名过长（最多 " + CATEGORY_MAX + " 个字符）");
+        }
+        return category;
+    }
+
     private int normalizeStatus(Integer status) {
         if (status == null) {
             return STATUS_PUBLISHED;
@@ -265,6 +283,7 @@ public class WikiServiceImpl implements WikiService {
         return new WikiSummary(
                 entry.getId(),
                 entry.getKeyword(),
+                entry.getCategory(),
                 entry.getTitle(),
                 entry.getStatus(),
                 entry.getVersion(),
@@ -277,6 +296,7 @@ public class WikiServiceImpl implements WikiService {
         return new WikiDetail(
                 entry.getId(),
                 entry.getKeyword(),
+                entry.getCategory(),
                 entry.getTitle(),
                 entry.getContentMd(),
                 entry.getContentHtml(),

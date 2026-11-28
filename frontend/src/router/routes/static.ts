@@ -1,7 +1,7 @@
 import type { RouteRecordRaw } from 'vue-router'
 
 /** 站点占位页：关于 / 生活 / 作品 / Wiki / 博客 在后续里程碑逐个替换 */
-const SitePlaceholder = () => import('@/views/site/Placeholder.vue')
+
 
 /**
  * 静态路由：不需要登录、也不需要从数据库拿。
@@ -40,24 +40,26 @@ export const staticRoutes: RouteRecordRaw[] = [
         meta: { public: true, title: '个人作品' },
       },
       {
+        // WiKi 有两个并列的分类，各自一条路由；/wiki 直接跳到默认分类
+        path: 'wiki',
+        redirect: '/wiki/caritas',
+      },
+      {
+        path: 'wiki/caritas',
+        name: 'wikiCaritas',
+        component: () => import('@/views/wiki/index.vue'),
+        meta: { public: true, title: 'Caritas', category: 'caritas' },
+      },
+      {
         path: 'wiki/period',
         name: 'wikiPeriod',
-        component: SitePlaceholder,
-        meta: {
-          public: true,
-          title: '周期',
-          milestone: 'M2b',
-          note: '按周期归类的词条视图，和「词条」共用 wiki_entry 数据。',
-        },
-      },
-      {
-        path: 'wiki',
-        name: 'wiki',
         component: () => import('@/views/wiki/index.vue'),
-        meta: { public: true, title: 'Caritas 词条' },
+        meta: { public: true, title: '周期', category: 'period' },
       },
       {
-        path: 'wiki/:keyword',
+        // 详情带上分类前缀：一是详情页能自然继承分类 tab 的高亮，二是返回时知道回哪个列表。
+        // keyword 全站唯一，分类只作上下文，不参与查找。
+        path: 'wiki/:category(caritas|period)/:keyword',
         name: 'wikiDetail',
         component: () => import('@/views/wiki/detail.vue'),
         meta: { public: true, title: '词条' },

@@ -63,8 +63,8 @@ const items = computed<SubNavItem[]>(() => {
   }
   if (tab.value === 'wiki') {
     return [
+      { label: 'Caritas', to: '/wiki/caritas', prefix: '/wiki/caritas' },
       { label: '周期', to: '/wiki/period', prefix: '/wiki/period' },
-      { label: 'Caritas 词条', to: '/wiki', exact: '/wiki' },
     ]
   }
   return []
@@ -85,10 +85,9 @@ function isActive(item: SubNavItem) {
     return activeAuthor.value === item.label
   }
   if (tab.value === 'wiki') {
-    // 周期更具体，先判它；剩下的 /wiki/** 都算「Caritas 词条」，
-    // 这样词条详情页（/wiki/caritas）也能亮着对应 tab
-    if (item.label === '周期') return route.path.startsWith('/wiki/period')
-    return !route.path.startsWith('/wiki/period')
+    // 两个分类各自一条路由；详情页按词条所属分类点亮对应 tab
+    if (item.label === 'Caritas') return route.path.startsWith('/wiki/caritas')
+    return route.path.startsWith('/wiki/period')
   }
   if (item.exact) return route.path === item.exact
   if (item.prefix) return route.path.startsWith(item.prefix)

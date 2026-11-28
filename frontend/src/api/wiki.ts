@@ -14,6 +14,7 @@ export function getWikiEntries(params: WikiQueryParams) {
     pageNum: params.pageNum ?? 1,
     pageSize: params.pageSize ?? 20,
     ...(params.query ? { query: params.query } : {}),
+    ...(params.category ? { category: params.category } : {}),
   })
 }
 
