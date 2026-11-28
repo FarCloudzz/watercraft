@@ -16,10 +16,11 @@ import com.watercraft.dao.mapper.BlogTagMapper;
 import com.watercraft.service.ArticleService;
 import com.watercraft.service.markdown.HtmlSanitizer;
 import com.watercraft.service.markdown.MarkdownRenderer;
+import com.watercraft.service.support.HtmlTitleUtils;
 import com.watercraft.service.support.SlugUtils;
-import org.jsoup.Jsoup;
-import org.jsoup.nodes.Document;
-import org.jsoup.nodes.Element;
+
+
+
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -284,7 +285,7 @@ public class ArticleServiceImpl implements ArticleService {
 
         String contentMd = command.contentMd() == null ? "" : command.contentMd();
         // 关键一步：服务端渲染 + 消毒
-        String contentHtml = stripLeadingTitle(markdownRenderer.render(contentMd), title);
+        String contentHtml = HtmlTitleUtils.stripLeadingTitle(markdownRenderer.render(contentMd), title);
 
         String summary = StringUtils.hasText(command.summary())
                 ? command.summary().trim()
@@ -341,20 +342,7 @@ public class ArticleServiceImpl implements ArticleService {
      * <p>写 Markdown 时习惯性会写 `# 标题`，但详情页的标题栏已经渲染过一遍，
      * 页面上就会出现两个一模一样的大标题。这里在渲染后兜底：首元素是 h1 且文字与标题一致就删掉。
      */
-    private static String stripLeadingTitle(String html, String title) {
-        if (html == null || html.isBlank() || title == null) {
-            return html;
-        }
-        Document document = Jsoup.parseBodyFragment(html);
-        document.outputSettings().prettyPrint(false);
 
-        Element first = document.body().children().first();
-        if (first != null && "h1".equals(first.tagName())
-                && first.text().trim().equals(title.trim())) {
-            first.remove();
-        }
-        return document.body().html();
-    }
 
     /**
      * 从**已消毒的 HTML** 抽摘要。

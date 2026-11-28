@@ -53,13 +53,14 @@ export const staticRoutes: RouteRecordRaw[] = [
       {
         path: 'wiki',
         name: 'wiki',
-        component: SitePlaceholder,
-        meta: {
-          public: true,
-          title: 'Caritas Wiki',
-          milestone: 'M4',
-          note: '词条搜索与阅读，需要先完成 M2b（词条 CRUD + 版本历史）。',
-        },
+        component: () => import('@/views/wiki/index.vue'),
+        meta: { public: true, title: 'Caritas 词条' },
+      },
+      {
+        path: 'wiki/:keyword',
+        name: 'wikiDetail',
+        component: () => import('@/views/wiki/detail.vue'),
+        meta: { public: true, title: '词条' },
       },
       {
         path: 'blog',

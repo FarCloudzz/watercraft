@@ -15,6 +15,7 @@ import com.watercraft.dao.mapper.WikiEntryRevisionMapper;
 import com.watercraft.service.WikiService;
 import com.watercraft.service.markdown.HtmlSanitizer;
 import com.watercraft.service.markdown.MarkdownRenderer;
+import com.watercraft.service.support.HtmlTitleUtils;
 import com.watercraft.service.support.SlugUtils;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
@@ -106,7 +107,7 @@ public class WikiServiceImpl implements WikiService {
         entry.setKeyword(keyword);
         entry.setTitle(title);
         entry.setContentMd(nullToEmpty(command.contentMd()));
-        entry.setContentHtml(markdownRenderer.render(entry.getContentMd()));
+        entry.setContentHtml(HtmlTitleUtils.stripLeadingTitle(markdownRenderer.render(entry.getContentMd()), title));
         entry.setStatus(normalizeStatus(command.status()));
         entry.setAuthorId(command.editorId());
 
@@ -137,7 +138,7 @@ public class WikiServiceImpl implements WikiService {
         String title = requireTitle(command);
         String keyword = resolveKeyword(command.keyword(), title);
         String contentMd = nullToEmpty(command.contentMd());
-        String contentHtml = markdownRenderer.render(contentMd);
+        String contentHtml = HtmlTitleUtils.stripLeadingTitle(markdownRenderer.render(contentMd), title);
 
         WikiEntry patch = new WikiEntry();
         patch.setId(id);
