@@ -41,10 +41,15 @@ async function handleLogout() {
 <template>
   <!-- 后台才需要 Element Plus 的中文文案（表格空态、分页等） -->
   <el-config-provider :locale="zhCn">
-    <div class="flex min-h-screen bg-zinc-50 dark:bg-zinc-950">
+    <!--
+      高度锁死一屏 + overflow-hidden，滚动交给下面的 <main>。
+      不能写成 min-h-screen：全局有 `body { overflow: hidden }`（前台需要），
+      外壳一旦被内容撑高，超出的部分既不会产生滚动条、也滚不动。
+    -->
+    <div class="flex h-svh overflow-hidden bg-zinc-50 dark:bg-zinc-950">
       <!-- 侧边栏 -->
       <aside
-        class="flex shrink-0 flex-col border-r border-zinc-200 bg-white transition-[width] duration-200 dark:border-zinc-800 dark:bg-zinc-900"
+        class="flex h-full shrink-0 flex-col border-r border-zinc-200 bg-white transition-[width] duration-200 dark:border-zinc-800 dark:bg-zinc-900"
         :class="collapsed ? 'w-16' : 'w-56'"
       >
         <div
@@ -102,7 +107,7 @@ async function handleLogout() {
       </aside>
 
       <!-- 主区域 -->
-      <div class="flex min-w-0 flex-1 flex-col">
+      <div class="flex min-h-0 min-w-0 flex-1 flex-col">
         <header
           class="flex h-14 shrink-0 items-center justify-between border-b border-zinc-200 bg-white px-5 dark:border-zinc-800 dark:bg-zinc-900"
         >
@@ -132,7 +137,8 @@ async function handleLogout() {
           </div>
         </header>
 
-        <main class="flex-1 overflow-y-auto p-5">
+        <!-- 唯一滚动容器：header 与侧栏在它外面，所以不会跟着滚走 -->
+        <main class="min-h-0 flex-1 overflow-y-auto p-5">
           <RouterView />
         </main>
       </div>
