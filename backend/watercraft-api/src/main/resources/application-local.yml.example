@@ -1,0 +1,8 @@
+# 本地开发配置模板 —— 复制为 application-local.yml 后填写真实密码
+#   cp application-local.yml.example application-local.yml
+# application-local.yml 已被 .gitignore 排除，不会进入版本库
+spring:
+  datasource:
+    password: "change_me"
+  flyway:
+    clean-disabled: true

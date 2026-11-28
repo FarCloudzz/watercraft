@@ -1,13 +1,13 @@
 # 统一行尾，避免 Windows / Linux 混合开发产生 diff 噪音
 * text=auto eol=lf
 
-# ========== 3D 模型走 Git LFS ==========
-# 旧项目里 public/models/甜甜圈.glb 单文件 201MB，直接入库会把仓库拖垮。
-# 使用前需执行：git lfs install --local
-*.glb   filter=lfs diff=lfs merge=lfs -text
-*.gltf  filter=lfs diff=lfs merge=lfs -text
-*.fbx   filter=lfs diff=lfs merge=lfs -text
-*.bin   filter=lfs diff=lfs merge=lfs -text
+# ========== 3D 模型：不入库，走外链加载 ==========
+# 旧项目里 public/models/甜甜圈.glb 单文件 201MB，差点把仓库拖垮。
+# 现在的决定：模型文件不提交到 Git，开发期用最小测试文件验证渲染，正式资源放外链 / 对象存储。
+# 若将来确实需要把模型版本化，取消下面注释并执行 git lfs install --local：
+# *.glb   filter=lfs diff=lfs merge=lfs -text
+# *.gltf  filter=lfs diff=lfs merge=lfs -text
+# *.fbx   filter=lfs diff=lfs merge=lfs -text
 
 # ========== 二进制素材（普通存储，压缩后再提交） ==========
 *.png   binary

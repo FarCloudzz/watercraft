@@ -48,6 +48,18 @@ components.d.ts
 auto-imports.d.ts
 *.tsbuildinfo
 
+# ========== 大体积二进制：模型不入库，走外链加载 ==========
+*.glb
+*.gltf
+*.fbx
+*.obj
+*.blend
+*.blend1
+*.max
+*.ma
+*.mb
+*.usdz
+
 # ========== 运行时产物 ==========
 logs/
 *.log

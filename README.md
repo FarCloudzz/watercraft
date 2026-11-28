@@ -16,7 +16,7 @@
 | --- | --- |
 | 前端 | Vue 3.5 · Vite 6 · TypeScript 5.8 · Pinia · vue-router 4 |
 | UI | Element Plus 2.11 · Tailwind CSS 3.4 · motion-v · 自研 Inspira 组件 |
-| 后端 | JDK 21 · Spring Boot 3.5 · Spring Security · MyBatis-Plus · Flyway |
+| 后端 | JDK 21 · Spring Boot 3.5.16 · Spring Security · MyBatis-Plus 3.5.18.1 · Flyway 11.7.2 |
 | 数据库 | PostgreSQL 19 |
 | 构建 | Maven 多模块 · pnpm |
 | 端口 | 后端 `8082`（`/api`）· 前端 dev `5173` |
@@ -63,7 +63,7 @@ watercraft/
 ## 进度
 
 - [x] **M0-1** 仓库初始化、目录规划、设计文档
-- [ ] **M0-2** 后端骨架：聚合 POM、四个模块、启动类、Flyway V1、`/api/health`
+- [x] **M0-2** 后端骨架：聚合 POM + 四模块、启动类、统一响应/异常、Flyway V1–V3（20 张业务表 + 种子数据）、`GET /api/health`
 - [ ] **M0-3** 前端骨架：Vite + TS + Tailwind + Element Plus，能显示一个占位页
 - [ ] **M1** 认证 + RBAC + 动态菜单 + 列元数据
 - [ ] **M2** 内容域后端（博客 / Wiki / 站点内容）
@@ -74,15 +74,30 @@ watercraft/
 
 ## 快速开始
 
-M0-2 / M0-3 完成后补充完整命令。当前仓库只有文档与目录骨架：
+### 后端
 
 ```bash
-# 后端（M0-2 之后可用）
-cd backend && mvn -pl watercraft-api -am spring-boot:run
-
-# 前端（M0-3 之后可用）
-cd frontend && pnpm install && pnpm dev
+cd backend
+# 首次：建库（只需一次，见 docs/05 §2.3），并把 application-local.yml.example 复制为 application-local.yml 填密码
+mvn -DskipTests clean package
+java -jar watercraft-api/target/watercraft-api-0.1.0-SNAPSHOT.jar
+# 或开发态热启动
+mvn -pl watercraft-api -am spring-boot:run
 ```
+
+验证：
+
+```bash
+curl http://localhost:8082/api/health
+# {"code":200,"message":"ok","data":{"application":"watercraft","status":"UP",
+#  "database":"UP","databaseVersion":"PostgreSQL 19.0 ...","publicTableCount":21,...}}
+```
+
+Flyway 会在启动时自动执行 `watercraft-dao/src/main/resources/db/migration` 下的迁移，无需手工建表。
+
+### 前端
+
+M0-3 完成后可用：`cd frontend && pnpm install && pnpm dev`
 
 ## 约定
 

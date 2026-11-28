@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.watercraft</groupId>
+        <artifactId>watercraft</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>watercraft-service</artifactId>
+    <name>watercraft-service</name>
+    <description>业务层：Service 接口 + 实现 + 事务边界</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.watercraft</groupId>
+            <artifactId>watercraft-dao</artifactId>
+        </dependency>
+    </dependencies>
+
+</project>

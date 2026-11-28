@@ -1,0 +1,17 @@
+### 健康检查
+GET http://localhost:8082/api/health
+
+### 健康检查（期望返回）
+# { "code": 200, "message": "ok", "data": {
+#     "application": "watercraft", "status": "UP", "database": "UP",
+#     "databaseVersion": "PostgreSQL 19.0 ...", "databaseTime": "...",
+#     "publicTableCount": 20, "message": null } }
+
+### 404（未注册路径，Spring Boot 默认返回）
+GET http://localhost:8082/api/not-exists
+
+### 参数校验失败示例（M1 起可用）
+# POST http://localhost:8082/api/auth/login
+# Content-Type: application/json
+#
+# { "email": "", "password": "" }

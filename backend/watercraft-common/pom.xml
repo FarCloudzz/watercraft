@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.watercraft</groupId>
+        <artifactId>watercraft</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>watercraft-common</artifactId>
+    <name>watercraft-common</name>
+    <description>通用层：统一响应、错误码、异常、分页、工具类、枚举、跨层 DTO。禁止依赖 Spring Web。</description>
+
+    <!-- 该模块刻意不引任何三方依赖：保持"能被任何模块安全依赖" -->
+    <dependencies>
+        <dependency>
+            <groupId>jakarta.validation</groupId>
+            <artifactId>jakarta.validation-api</artifactId>
+        </dependency>
+    </dependencies>
+
+</project>
