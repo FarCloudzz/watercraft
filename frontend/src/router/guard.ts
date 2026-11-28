@@ -6,51 +6,56 @@ import { clearDynamicRoutes, registerDynamicRoutes } from '@/router/dynamic'
 /**
  * 全局守卫。
  *
- * 流程：
- *   1. 首次进入先探一次 /auth/me，确定登录态
- *   2. 公开页直接放行（已登录访问登录页则回后台首页）
- *   3. 未登录 → 去 /admin/login?redirect=...
- *   4. 已登录但动态路由没注册 → 拉菜单、注册、然后**原路重进**（否则匹配不到）
- *   5. 有 meta.access 但没权限 → /403
+ * 关键点：后台路由是登录后从 `/menus/routes` 动态注册的，所以**首次进入 /admin/xxx 时
+ * 它根本还不存在**，会被兜底路由 `/:pathMatch(.*)*` 先匹配上。
+ *
+ * 因此不能按 `meta.public` 判断放行 —— 兜底路由也是 public 的，会导致刚登录完直接看到 404。
+ * 正确的顺序是：先看是不是后台路径 → 保证登录 → 保证动态路由已注册 → 再判断权限。
  */
 export function setupGuard(router: Router) {
   router.beforeEach(async (to) => {
     const auth = useAuthStore()
-    if (!auth.initialized) {
+    const isAdminPath = to.path === '/admin' || to.path.startsWith('/admin/')
+
+    // 只有进后台才需要知道登录态：公开页不做 /auth/me 探测，免得控制台多一条 401
+    if (isAdminPath && !auth.initialized) {
       await auth.init()
     }
 
-    if (to.meta.public === true) {
-      if (to.name === 'adminLogin' && auth.isLoggedIn) {
-        return { path: '/admin/dashboard', replace: true }
+    // 1) 登录页：已登录就回后台首页，否则放行
+    if (to.name === 'adminLogin') {
+      return auth.isLoggedIn ? { path: '/admin/dashboard', replace: true } : true
+    }
+
+    // 2) 后台路径
+    if (isAdminPath) {
+      if (!auth.isLoggedIn) {
+        return { name: 'adminLogin', query: { redirect: to.fullPath } }
       }
+
+      const menu = useMenuStore()
+      if (!menu.routesReady) {
+        try {
+          const tree = await menu.fetchTree()
+          menu.markReady(registerDynamicRoutes(router, tree))
+        } catch {
+          // 拉菜单失败通常是登录已过期
+          await auth.logout()
+          clearDynamicRoutes(router, menu.reset())
+          return { name: 'adminLogin', query: { redirect: to.fullPath } }
+        }
+        // 路由刚注册，重新匹配一次；此时 /admin/xxx 才能真正命中
+        return { path: to.path, query: to.query, hash: to.hash, replace: true }
+      }
+
+      if (to.meta.access && !auth.hasPerm(to.meta.access as string)) {
+        return { name: 'forbidden' }
+      }
+
       return true
     }
 
-    if (!auth.isLoggedIn) {
-      return { name: 'adminLogin', query: { redirect: to.fullPath } }
-    }
-
-    const menu = useMenuStore()
-    if (!menu.routesReady) {
-      try {
-        const tree = await menu.fetchTree()
-        const names = registerDynamicRoutes(router, tree)
-        menu.markReady(names)
-      } catch {
-        // 拉菜单失败通常是登录已过期
-        await auth.logout()
-        clearDynamicRoutes(router, menu.reset())
-        return { name: 'adminLogin', query: { redirect: to.fullPath } }
-      }
-      // 路由刚注册，需要重新匹配一次
-      return { path: to.path, query: to.query, hash: to.hash, replace: true }
-    }
-
-    if (to.meta.access && !auth.hasPerm(to.meta.access as string)) {
-      return { name: 'forbidden' }
-    }
-
+    // 3) 其余路径：公开页、以及真正的 404
     return true
   })
 
