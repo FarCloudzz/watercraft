@@ -23,7 +23,8 @@
     "pinia": "^3.0.1",
     "tailwind-merge": "^2.6.0",
     "vue": "^3.5.13",
-    "vue-router": "^4.5.0"
+    "vue-router": "^4.5.0",
+    "vue-use-spring": "^0.3.3"
   },
   "devDependencies": {
     "@inspira-ui/plugins": "^0.0.2",

@@ -29,35 +29,20 @@ export const staticRoutes: RouteRecordRaw[] = [
       {
         path: 'about',
         name: 'about',
-        component: SitePlaceholder,
-        meta: {
-          public: true,
-          title: '关于我',
-          milestone: 'M3b',
-          note: '作者简介、简历、图集与时间线。',
-        },
+        component: () => import('@/views/site/About.vue'),
+        meta: { public: true, title: '关于我' },
       },
       {
         path: 'life',
         name: 'life',
-        component: SitePlaceholder,
-        meta: {
-          public: true,
-          title: '生活记录',
-          milestone: 'M3b',
-          note: '图文随笔与现代浏览器里的 3D 模型展示。',
-        },
+        component: () => import('@/views/site/Life.vue'),
+        meta: { public: true, title: '生活记录' },
       },
       {
         path: 'works',
         name: 'works',
-        component: SitePlaceholder,
-        meta: {
-          public: true,
-          title: '个人作品',
-          milestone: 'M3b',
-          note: '作品卡片：技术栈、仓库地址、演示链接。',
-        },
+        component: () => import('@/views/site/Works.vue'),
+        meta: { public: true, title: '个人作品' },
       },
       {
         path: 'wiki',
