@@ -172,13 +172,14 @@ onMounted(async () => {
 
       <el-table-column label="操作" width="180" fixed="right" align="center">
         <template #default="{ row }">
-          <el-button v-perm="'system:menu:create'" link type="primary" size="small" @click="openChild(row)">
+          <!-- el-table 的插槽 row 在按需引入后是 DefaultRow，需要显式还原成 MenuRow -->
+          <el-button v-perm="'system:menu:create'" link type="primary" size="small" @click="openChild(row as MenuRow)">
             子项
           </el-button>
-          <el-button v-perm="'system:menu:update'" link type="primary" size="small" @click="openEdit(row)">
+          <el-button v-perm="'system:menu:update'" link type="primary" size="small" @click="openEdit(row as MenuRow)">
             编辑
           </el-button>
-          <el-button v-perm="'system:menu:delete'" link type="danger" size="small" @click="remove(row)">
+          <el-button v-perm="'system:menu:delete'" link type="danger" size="small" @click="remove(row as MenuRow)">
             删除
           </el-button>
         </template>
