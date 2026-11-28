@@ -1,5 +1,6 @@
 import type { Config } from 'tailwindcss'
 import animate from 'tailwindcss-animate'
+import { setupInspiraUI } from '@inspira-ui/plugins'
 
 /**
  * Tailwind 3.4 配置。
@@ -61,5 +62,7 @@ export default {
       },
     },
   },
-  plugins: [animate],
+  // setupInspiraUI 提供 Aurora / 粒子 / 光束这些组件依赖的 CSS 变量
+  // （--white、--black、--transparent、--blue-500 等），去掉它视觉会整个塌掉
+  plugins: [animate, setupInspiraUI],
 } satisfies Config
