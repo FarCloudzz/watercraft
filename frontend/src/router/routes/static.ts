@@ -18,8 +18,8 @@ export const staticRoutes: RouteRecordRaw[] = [
         path: '',
         name: 'welcome',
         component: () => import('@/views/site/Welcome.vue'),
-        // 首页是全屏开场页，不显示顶部导航（靠页面里的「你来啦」进入站点）
-        meta: { public: true, title: 'watercraft', hideHeader: true },
+        // 首页是全屏开场页：不显示顶部导航与页脚，高度锁死一屏，不能滚动
+        meta: { public: true, title: 'watercraft', hideHeader: true, hideFooter: true },
       },
       {
         path: 'about',

@@ -8,8 +8,8 @@ const router = useRouter()
 </script>
 
 <template>
-  <!-- 首页不显示 header，hero 直接占满整个视口 -->
-  <AuroraBackground>
+  <!-- 首页不显示 header/footer，hero 锁死一屏（svh = 当前可见高度） -->
+  <AuroraBackground class="min-h-svh">
     <Motion
       as="div"
       :initial="{ opacity: 0, y: 40, filter: 'blur(10px)' }"
