@@ -31,7 +31,7 @@ const router = useRouter()
       <ShimmerButton
         class="mt-4 shadow-2xl"
         shimmer-size="2px"
-        @click="router.push({ name: 'catalog' })"
+        @click="router.push({ name: 'blog' })"
       >
         <span
           class="whitespace-pre-wrap text-center text-sm font-medium leading-none tracking-tight text-white lg:text-base"

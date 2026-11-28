@@ -6,16 +6,16 @@ import ThemeToggle from '@/components/biz/ThemeToggle.vue'
 /**
  * 站点顶部导航。
  *
- * 取代原来的悬浮 Dock：常规站点用「顶部一条栏 + 文字导航」更符合预期——
- * 位置稳定、不遮挡内容、也不需要用户去理解 dock 这种隐喻。
+ * 取代原来的悬浮 Dock / 目录页：所有栏目都直接放在这里，
+ * 用户不用先点进「目录」再选卡片。
  */
 const navItems = [
   { name: 'welcome', label: '首页', to: '/' },
-  { name: 'catalog', label: '目录', to: '/catalog' },
   { name: 'blog', label: '文章', to: '/blog' },
-  { name: 'about', label: '关于', to: '/about' },
-  { name: 'life', label: '生活', to: '/life' },
+  { name: 'wiki', label: '词条', to: '/wiki' },
   { name: 'works', label: '作品', to: '/works' },
+  { name: 'life', label: '生活', to: '/life' },
+  { name: 'about', label: '关于', to: '/about' },
 ]
 
 const route = useRoute()

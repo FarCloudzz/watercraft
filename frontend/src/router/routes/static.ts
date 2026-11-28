@@ -21,12 +21,6 @@ export const staticRoutes: RouteRecordRaw[] = [
         meta: { public: true, title: 'watercraft' },
       },
       {
-        path: 'catalog',
-        name: 'catalog',
-        component: () => import('@/views/site/Catalog.vue'),
-        meta: { public: true, title: '目录' },
-      },
-      {
         path: 'about',
         name: 'about',
         component: () => import('@/views/site/About.vue'),
@@ -52,7 +46,7 @@ export const staticRoutes: RouteRecordRaw[] = [
           public: true,
           title: 'Caritas Wiki',
           milestone: 'M4',
-          note: '词条搜索与阅读，后端 wiki_entry 已就绪。',
+          note: '词条搜索与阅读，需要先完成 M2b（词条 CRUD + 版本历史）。',
         },
       },
       {

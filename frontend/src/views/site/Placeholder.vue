@@ -26,10 +26,10 @@ const note = computed(() => (route.meta.note as string) ?? '')
       </p>
       <p v-if="note" class="max-w-md text-xs text-zinc-400 dark:text-zinc-500">{{ note }}</p>
       <RouterLink
-        to="/catalog"
+        to="/"
         class="mt-4 text-sm text-zinc-600 underline underline-offset-4 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
       >
-        ← 回到目录
+        ← 回到首页
       </RouterLink>
     </div>
   </AuroraBackground>
