@@ -238,8 +238,8 @@ function clearAll() {
 
 <template>
   <div class="flex h-full min-h-0 flex-col overflow-hidden">
-    <div class="mx-auto flex h-full w-full max-w-[1352px] flex-col px-2 pb-2 pt-2 lg:px-3 lg:pb-3 lg:pt-3">
-      <form class="mb-2 flex shrink-0 items-center gap-2 lg:mb-3" @submit.prevent="submitSearch">
+    <div class="mx-auto flex h-full w-full max-w-[1352px] flex-col px-2 pb-2 pt-2 lg:px-3">
+      <form class="mb-2 flex shrink-0 items-center gap-2" @submit.prevent="submitSearch">
         <input
           v-model="searchInput"
           type="search"
@@ -254,7 +254,7 @@ function clearAll() {
         </button>
       </form>
 
-      <div v-if="hasFilter" class="mb-2 flex shrink-0 flex-wrap items-center gap-2 text-xs text-zinc-400 lg:mb-3">
+      <div v-if="hasFilter" class="mb-2 flex shrink-0 flex-wrap items-center gap-2 text-xs text-zinc-400">
         <span>已筛选</span>
         <span v-if="activeCategoryName" class="rounded bg-black/[0.06] px-2 py-0.5 text-zinc-600 dark:bg-white/[0.08] dark:text-zinc-300">
           {{ activeCategoryName }}
@@ -273,7 +273,7 @@ function clearAll() {
         </button>
       </div>
 
-      <div class="flex min-h-0 flex-1 gap-2 lg:gap-3">
+      <div class="flex min-h-0 flex-1 gap-2">
         <!-- 唯一滚动区：搜索框在它外面，所以始终停在原位 -->
         <div
           ref="scrollRoot"
@@ -313,13 +313,13 @@ function clearAll() {
           </div>
 
           <!-- 瀑布流：卡片高度由内容决定，纵向错落、不留大片空洞 -->
-          <div v-else class="columns-2 gap-2 lg:columns-3 lg:gap-3">
+          <div v-else class="columns-2 gap-2 lg:columns-3">
             <ArticleCard
               v-for="(article, index) in articles"
               :key="article.id"
               :article="article"
               :priority="index === 0"
-              class="mb-2 break-inside-avoid lg:mb-3"
+              class="mb-2 break-inside-avoid"
             />
           </div>
 
