@@ -9,9 +9,10 @@ pnpm install
 pnpm dev          # http://localhost:5173，/api 已代理到 http://localhost:8082
 ```
 
-> 用 `http://localhost:5173` 访问，**不要**用 `127.0.0.1:5173`：Vite 默认只绑定 IPv6 的
-> `localhost`，用 IPv4 地址会得到「目标计算机积极拒绝」。要改就在 `vite.config.ts` 里加
-> `server.host: '127.0.0.1'` 或 `'0.0.0.0'`。
+> **关于地址**：`vite.config.ts` 里显式设了 `server.host = '127.0.0.1'`，所以
+> `http://127.0.0.1:5173` 和 `http://localhost:5173` 都能打开。
+> 不设这个值时 Vite 默认只绑 IPv6 的 `localhost`，用 `127.0.0.1` 会得到「目标计算机积极拒绝」。
+> 想让局域网内其他设备访问，把它改成 `'0.0.0.0'`。
 
 后端需先启动（见仓库根 README）。首页会调 `GET /api/health` 验证前后端链路。
 

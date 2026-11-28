@@ -13,7 +13,10 @@ export default defineConfig({
   },
 
   server: {
+    // 显式绑 IPv4：默认只监听 IPv6 的 localhost，导致 http://127.0.0.1:5173 被拒
+    host: '127.0.0.1',
     port: 5173,
+    strictPort: true,
     // 后端 context-path 就是 /api，所以这里只做转发，不做 rewrite
     proxy: {
       '/api': {

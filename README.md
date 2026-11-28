@@ -106,7 +106,7 @@ pnpm build      # vue-tsc 类型检查 + 打包
 
 `/api` 已由 Vite 代理到 `http://localhost:8082`（**不做 rewrite**，因为后端 context-path 就是 `/api`）。
 
-> 注意用 `http://localhost:5173` 访问，不要用 `127.0.0.1:5173` —— Vite 默认只监听 IPv6 的 `localhost`。
+> 打开 `http://127.0.0.1:5173` 或 `http://localhost:5173` 都可以（`vite.config.ts` 里显式绑了 IPv4）。
 
 ## 约定
 
