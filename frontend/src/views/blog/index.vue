@@ -151,18 +151,8 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
   <!-- 阅读页不用极光背景：大面积流动的渐变动画在长时间阅读时很伤眼 -->
   <div class="min-h-screen bg-zinc-50 dark:bg-zinc-950">
     <div class="mx-auto w-full max-w-6xl px-4 pb-24 pt-10">
-      <header class="mb-6">
-        <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">文章</h1>
-        <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-          写代码、也写为什么这么写
-          <RouterLink
-            to="/blog/archive"
-            class="ml-2 text-zinc-500 underline underline-offset-4 transition hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-white"
-          >
-            按作者与标签浏览 →
-          </RouterLink>
-        </p>
-      </header>
+      <!-- 标题栏不显示；留一个只有读屏软件能看到的 h1，别让页面没有主标题 -->
+      <h1 class="sr-only">文章</h1>
 
       <!-- 桌面：正文在左、筛选在右；移动：筛选在上、正文在下 -->
       <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_250px]">
@@ -299,6 +289,17 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
           会把整列撑到 900px 宽，导致整页横向滚动。
         -->
         <aside class="order-1 min-w-0 space-y-3 lg:order-2 lg:space-y-5">
+          <section
+            class="rounded-2xl border border-black/[0.06] bg-white p-3 dark:border-white/10 dark:bg-zinc-900 lg:p-4"
+          >
+            <RouterLink
+              to="/blog/archive"
+              class="flex items-center justify-between gap-2 text-sm text-zinc-600 transition hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white"
+            >
+              <span>按作者与标签浏览</span>
+              <span aria-hidden="true">→</span>
+            </RouterLink>
+          </section>
           <section
             class="rounded-2xl border border-black/[0.06] bg-white p-3 dark:border-white/10 dark:bg-zinc-900 lg:p-4"
           >
