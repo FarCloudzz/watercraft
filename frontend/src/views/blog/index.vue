@@ -193,7 +193,7 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
       <h1 class="sr-only">文章</h1>
 
       <!-- 桌面：正文在左、筛选在右；移动：筛选在上、正文在下 -->
-      <div class="flex min-h-0 flex-1 gap-3 lg:gap-6">
+      <div class="flex min-h-0 flex-1 gap-2 lg:gap-3">
         <!-- ============ 正文列 ============ -->
         <div class="flex min-w-0 flex-1 flex-col">
           <form class="mb-2 flex shrink-0 items-center gap-2 lg:mb-3" @submit.prevent="submitSearch">
@@ -252,7 +252,7 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
             </button>
           </div>
 
-            <div v-else class="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
+            <div v-else class="grid grid-cols-2 items-start gap-2 sm:gap-3 lg:grid-cols-3">
               <ArticleCard
                 v-for="(article, index) in articles"
                 :key="article.id"

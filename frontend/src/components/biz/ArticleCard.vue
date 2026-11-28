@@ -12,7 +12,7 @@ defineProps<{
 <template>
   <RouterLink
     :to="{ name: 'blogDetail', params: { slug: article.slug } }"
-    class="group flex h-[150px] flex-col overflow-hidden rounded-xl border border-black/[0.08] bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl sm:rounded-2xl lg:h-[200px] dark:border-white/[0.12] dark:bg-zinc-900"
+    class="group flex flex-col overflow-hidden rounded-xl border border-black/[0.08] bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl sm:rounded-2xl dark:border-white/[0.12] dark:bg-zinc-900"
   >
     <div v-if="article.coverUrl" class="h-20 shrink-0 overflow-hidden lg:h-24">
       <img
