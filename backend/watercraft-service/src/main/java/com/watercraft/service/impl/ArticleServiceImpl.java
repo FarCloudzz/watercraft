@@ -83,13 +83,33 @@ public class ArticleServiceImpl implements ArticleService {
                 status,
                 query == null ? null : query.categoryId(),
                 query == null ? null : query.tagId(),
-                query == null ? null : trimToNull(query.keyword()));
+                query == null ? null : trimToNull(query.keyword()),
+                query == null ? null : trimToNull(query.author()));
 
         List<ArticleSummary> list = new ArrayList<>(result.getRecords().size());
         for (BlogArticle article : result.getRecords()) {
             list.add(toSummary(article));
         }
         return PageResult.of(list, result.getTotal());
+    }
+
+    @Override
+    public BlogStats stats() {
+        List<AuthorCount> authors = articleMapper.selectAuthorCounts().stream()
+                .map(row -> new AuthorCount(row.author(), row.cnt() == null ? 0 : row.cnt()))
+                .toList();
+        List<YearCount> years = articleMapper.selectYearCounts().stream()
+                .map(row -> new YearCount(row.year() == null ? 0 : row.year(),
+                        row.cnt() == null ? 0 : row.cnt()))
+                .toList();
+
+        long total = articleMapper.selectCount(new LambdaQueryWrapper<BlogArticle>()
+                .eq(BlogArticle::getStatus, STATUS_PUBLISHED));
+        long dated = articleMapper.selectCount(new LambdaQueryWrapper<BlogArticle>()
+                .eq(BlogArticle::getStatus, STATUS_PUBLISHED)
+                .isNotNull(BlogArticle::getPublishedAt));
+
+        return new BlogStats(total, dated, authors, years);
     }
 
     @Override

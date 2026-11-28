@@ -62,6 +62,12 @@ export const staticRoutes: RouteRecordRaw[] = [
         meta: { public: true, title: '文章' },
       },
       {
+        path: 'blog/archive',
+        name: 'blogArchive',
+        component: () => import('@/views/blog/archive.vue'),
+        meta: { public: true, title: '文章目录' },
+      },
+      {
         path: 'blog/:slug',
         name: 'blogDetail',
         component: () => import('@/views/blog/detail.vue'),

@@ -5,6 +5,7 @@ import type {
   ArticleQueryParams,
   ArticleSummary,
   BlogCategory,
+  BlogStats,
   BlogTag,
 } from '@/types/blog'
 
@@ -22,7 +23,13 @@ export function getArticles(params: ArticleQueryParams) {
     ...(params.categoryId ? { categoryId: params.categoryId } : {}),
     ...(params.tagId ? { tagId: params.tagId } : {}),
     ...(params.keyword ? { keyword: params.keyword } : {}),
+    ...(params.author ? { author: params.author } : {}),
   })
+}
+
+/** 目录页统计：总数 / 作者分布 / 年份分布 */
+export function getBlogStats() {
+  return http.get<BlogStats>('/blog/articles/stats')
 }
 
 export function getArticleBySlug(slug: string) {

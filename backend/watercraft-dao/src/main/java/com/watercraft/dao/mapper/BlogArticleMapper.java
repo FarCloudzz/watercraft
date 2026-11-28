@@ -2,7 +2,9 @@ package com.watercraft.dao.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.watercraft.dao.dto.AuthorCountRow;
 import com.watercraft.dao.dto.TagBriefRow;
+import com.watercraft.dao.dto.YearCountRow;
 import com.watercraft.dao.entity.BlogArticle;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -32,6 +34,9 @@ public interface BlogArticleMapper extends BaseMapper<BlogArticle> {
             <if test="tagId != null">
                 and exists (select 1 from blog_article_tag t where t.article_id = a.id and t.tag_id = #{tagId})
             </if>
+            <if test="author != null and author != ''">
+                and a.source_author = #{author}
+            </if>
             <if test="keyword != null and keyword != ''">
                 and (a.title ilike '%' || #{keyword} || '%'
                      or coalesce(a.summary, '') ilike '%' || #{keyword} || '%')
@@ -43,7 +48,28 @@ public interface BlogArticleMapper extends BaseMapper<BlogArticle> {
                                           @Param("status") Integer status,
                                           @Param("categoryId") Long categoryId,
                                           @Param("tagId") Long tagId,
-                                          @Param("keyword") String keyword);
+                                          @Param("keyword") String keyword,
+                                          @Param("author") String author);
+
+    /** 目录页：按原作者聚合 */
+    @Select("""
+            select source_author as author, count(*) as cnt
+            from blog_article
+            where is_deleted = 0 and status = 1 and source_author is not null
+            group by source_author
+            order by cnt desc, source_author
+            """)
+    List<AuthorCountRow> selectAuthorCounts();
+
+    /** 目录页：按发布年份聚合（只有手写文章才有发布日期） */
+    @Select("""
+            select extract(year from published_at)::int as year, count(*) as cnt
+            from blog_article
+            where is_deleted = 0 and status = 1 and published_at is not null
+            group by 1
+            order by 1 desc
+            """)
+    List<YearCountRow> selectYearCounts();
 
     @Update("update blog_article set view_count = view_count + 1 where id = #{id}")
     int incrementViewCount(@Param("id") Long id);

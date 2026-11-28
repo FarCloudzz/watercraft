@@ -45,6 +45,7 @@ public class SecurityConfig {
      */
     private static final String[] PUBLIC_GET = {
             "/blog/articles",
+            "/blog/articles/stats",
             "/blog/articles/slug/**",
             "/blog/categories/**",
             "/blog/tags"

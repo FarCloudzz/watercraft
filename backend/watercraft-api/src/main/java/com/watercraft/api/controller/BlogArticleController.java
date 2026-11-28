@@ -39,10 +39,17 @@ public class BlogArticleController {
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) Long tagId,
             @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String author,
             @RequestParam(required = false) Integer status) {
         boolean anonymous = CurrentUserHolder.nullable() == null;
         return Result.ok(articleService.page(pageQuery,
-                new ArticleService.ArticleQuery(categoryId, tagId, keyword, status), anonymous));
+                new ArticleService.ArticleQuery(categoryId, tagId, keyword, status, author), anonymous));
+    }
+
+    /** 目录页统计：总数、作者分布、年份分布（只统计已发布） */
+    @GetMapping("/stats")
+    public Result<ArticleService.BlogStats> stats() {
+        return Result.ok(articleService.stats());
     }
 
     /** 后台编辑：按 id 取，含 contentMd 与 version（必须登录） */

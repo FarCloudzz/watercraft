@@ -82,8 +82,33 @@ public interface ArticleService {
     }
 
     /** 列表筛选条件 */
-    record ArticleQuery(Long categoryId, Long tagId, String keyword, Integer status) {
+    record ArticleQuery(Long categoryId, Long tagId, String keyword, Integer status,
+                        /** 按原作者筛选（导入的历史内容才有） */
+                        String author) {
+        /** 不带作者筛选的常用组合 */
+        public ArticleQuery(Long categoryId, Long tagId, String keyword, Integer status) {
+            this(categoryId, tagId, keyword, status, null);
+        }
     }
+
+    /** 目录页用的作者聚合 */
+    record AuthorCount(String name, long count) {
+    }
+
+    /** 目录页用的年份聚合 */
+    record YearCount(int year, long count) {
+    }
+
+    /**
+     * 目录页统计。
+     *
+     * @param total      已发布总数
+     * @param datedCount 有发布日期的篇数（历史导入内容没有日期）
+     */
+    record BlogStats(long total, long datedCount, List<AuthorCount> authors, List<YearCount> years) {
+    }
+
+    BlogStats stats();
 
     /**
      * 分页查询。

@@ -60,4 +60,15 @@ export interface ArticleQueryParams {
   categoryId?: number
   tagId?: number
   keyword?: string
+  /** 按原作者筛选（导入的历史内容才有） */
+  author?: string
+}
+
+/** 目录页统计 */
+export interface BlogStats {
+  total: number
+  /** 有发布日期的篇数（历史导入内容没有日期） */
+  datedCount: number
+  authors: { name: string; count: number }[]
+  years: { year: number; count: number }[]
 }
