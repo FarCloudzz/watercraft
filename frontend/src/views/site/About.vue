@@ -12,7 +12,7 @@ import TracingBeam from '@/components/ui/TracingBeam/TracingBeam.vue'
  * 图集：想换照片就改这里。
  * 用的是 `pnpm images` 生成的 960w WebP（展开时那张会被撑到 ~600px 宽）。
  */
-const images = ['/images/me1-960.webp', '/images/me2-960.webp', '/images/me3-960.webp']
+const fallbackImages = ['/images/me1-960.webp', '/images/me2-960.webp', '/images/me3-960.webp']
 
 /**
  * 简历时间线。
@@ -127,6 +127,12 @@ const fallbackContacts: Contact[] = [
 const contacts = computed<Contact[]>(() =>
   contactsFromProfile.value.length > 0 ? contactsFromProfile.value : fallbackContacts,
 )
+
+/** 图集：库里有就用库里的（后台可编辑），没有就退回写死的三张 */
+const images = computed(() => {
+  const fromDb = profile.value?.gallery ?? []
+  return fromDb.length > 0 ? fromDb : fallbackImages
+})
 
 /** 时间线：库里有就用库里的（后台可编辑），没有就退回下面写死的这份 */
 const timeline = computed(() => {

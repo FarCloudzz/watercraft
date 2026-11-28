@@ -41,5 +41,9 @@ public class SiteProfile {
     @TableField(typeHandler = JsonbStringTypeHandler.class)
     private String timeline;
 
+    /** JSON 字符串数组：图集图片地址 */
+    @TableField(typeHandler = JsonbStringTypeHandler.class)
+    private String gallery;
+
     private OffsetDateTime updatedAt;
 }

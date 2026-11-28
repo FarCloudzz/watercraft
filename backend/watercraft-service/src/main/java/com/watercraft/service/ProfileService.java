@@ -34,6 +34,8 @@ public interface ProfileService {
             String resumeHtml,
             Map<String, String> socials,
             List<TimelineItem> timeline,
+            /** 图集图片地址 */
+            List<String> gallery,
             OffsetDateTime updatedAt
     ) {
     }
@@ -45,7 +47,8 @@ public interface ProfileService {
             String bioMd,
             String resumeMd,
             Map<String, String> socials,
-            List<TimelineItem> timeline
+            List<TimelineItem> timeline,
+            List<String> gallery
     ) {
     }
 

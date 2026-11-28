@@ -48,6 +48,7 @@ public class ProfileServiceImpl implements ProfileService {
                 markdownRenderer.render(nullToEmpty(entity.getResumeMd())),
                 parseSocials(entity.getSocials()),
                 parseTimeline(entity.getTimeline()),
+                parseGallery(entity.getGallery()),
                 entity.getUpdatedAt()
         );
     }
@@ -69,6 +70,7 @@ public class ProfileServiceImpl implements ProfileService {
         patch.setResumeMd(nullToEmpty(command.resumeMd()));
         patch.setSocials(writeSocials(command.socials()));
         patch.setTimeline(writeTimeline(command.timeline()));
+        patch.setGallery(writeGallery(command.gallery()));
         profileMapper.updateById(patch);
     }
 
@@ -106,6 +108,30 @@ public class ProfileServiceImpl implements ProfileService {
             });
         }
         return writeJson(clean, "社交链接格式不正确");
+    }
+
+    private List<String> parseGallery(String json) {
+        if (!StringUtils.hasText(json)) {
+            return List.of();
+        }
+        try {
+            List<String> list = objectMapper.readValue(json, new TypeReference<List<String>>() {
+            });
+            return list == null ? List.of() : list;
+        } catch (Exception e) {
+            return List.of();
+        }
+    }
+
+    private String writeGallery(List<String> gallery) {
+        if (gallery == null) {
+            return "[]";
+        }
+        List<String> clean = gallery.stream()
+                .filter(StringUtils::hasText)
+                .map(String::trim)
+                .toList();
+        return writeJson(clean, "图集格式不正确");
     }
 
     private List<TimelineItem> parseTimeline(String json) {

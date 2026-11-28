@@ -25,6 +25,9 @@ const form = reactive({
   resumeMd: '',
 })
 
+/** 图集：关于页左上那几张照片 */
+const gallery = ref<string[]>([])
+
 /** 键值对行；保存时收集成对象，空行忽略 */
 const socialRows = ref<Array<{ key: string; value: string }>>([])
 
@@ -74,6 +77,7 @@ async function load() {
     form.bioMd = profile.bioMd
     form.resumeMd = profile.resumeMd
     socialRows.value = Object.entries(profile.socials).map(([key, value]) => ({ key, value }))
+    gallery.value = [...profile.gallery]
     timeline.value = profile.timeline.map((item) => ({
       period: item.period ?? '',
       role: item.role ?? '',
@@ -125,6 +129,7 @@ async function save() {
       resumeMd: form.resumeMd,
       socials,
       timeline: timelinePayload,
+      gallery: gallery.value,
     })
     ElMessage.success('已保存，前台刷新后生效')
   } catch (error) {
@@ -160,6 +165,15 @@ onMounted(load)
         <label class="text-xs text-zinc-500">头像</label>
         <ImageUploader v-model="form.avatarUrl" />
       </div>
+    </div>
+
+    <!-- 图集 -->
+    <div class="rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
+      <div class="mb-2 flex items-center gap-2">
+        <label class="text-xs text-zinc-500">图集（关于页左上那几张照片，可拖拽排序前请自行调整顺序）</label>
+        <span class="text-xs text-zinc-400">{{ gallery.length }} 张</span>
+      </div>
+      <ImageUploader v-model="gallery" multiple :max="9" />
     </div>
 
     <div class="rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">

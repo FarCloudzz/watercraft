@@ -22,6 +22,8 @@ export interface SiteProfile {
   socials: Record<string, string>
   /** 经历（关于页的时间线） */
   timeline: TimelineItem[]
+  /** 图集图片地址 */
+  gallery: string[]
   updatedAt: string
 }
 
@@ -33,4 +35,5 @@ export interface ProfilePayload {
   resumeMd: string
   socials: Record<string, string>
   timeline: TimelineItem[]
+  gallery: string[]
 }
