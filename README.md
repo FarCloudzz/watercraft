@@ -114,9 +114,34 @@ pnpm dev        # http://localhost:5173
 pnpm build      # vue-tsc 类型检查 + 打包
 ```
 
-`/api` 已由 Vite 代理到 `http://localhost:8082`（**不做 rewrite**，因为后端 context-path 就是 `/api`）。
+`/api` 已由 Vite 代理到 `http://127.0.0.1:8082`（**不做 rewrite**，因为后端 context-path 就是 `/api`）。
 
-> 打开 `http://127.0.0.1:5173` 或 `http://localhost:5173` 都可以（`vite.config.ts` 里显式绑了 IPv4）。
+> 打开 `http://127.0.0.1:5173` 或 `http://localhost:5173` 都可以（dev server 绑在 `0.0.0.0`）。
+
+#### 手机 / 局域网访问
+
+同一 Wi-Fi 下的手机直接打开：
+
+```
+http://<你电脑的局域网 IP>:5173
+```
+
+查 IP：
+
+```powershell
+Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127.*' }
+```
+
+两个前提：
+
+1. **防火墙放行入站 TCP 5173**。本机已加规则 `watercraft vite dev (5173)`（覆盖 Public/Private/Domain）。
+   删除：`Remove-NetFirewallRule -DisplayName 'watercraft vite dev (5173)'`
+2. **后端只监听 `127.0.0.1`**（见 `application.yml` 的 `server.address`）。手机上的 `/api` 请求由
+   Vite 代理转发到本机 8082，所以后台接口不会暴露在局域网里——密码还是默认的 `123456`，暴露不合适。
+   部署到服务器时用 `SERVER_ADDRESS=0.0.0.0` 覆盖。
+
+> 如果手机打不开：确认手机和电脑在同一网段（本例 `192.168.31.x`）；
+> 有些路由器开了「AP 隔离 / 访客网络」，会直接禁止设备互访。
 
 ## 约定
 

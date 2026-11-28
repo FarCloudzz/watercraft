@@ -13,14 +13,16 @@ export default defineConfig({
   },
 
   server: {
-    // 显式绑 IPv4：默认只监听 IPv6 的 localhost，导致 http://127.0.0.1:5173 被拒
-    host: '127.0.0.1',
+    // 绑定所有 IPv4 网卡：本机（127.0.0.1 / localhost）与同一局域网内的手机都能访问。
+    // 只想要本机可见时改成 '127.0.0.1'。
+    host: '0.0.0.0',
     port: 5173,
     strictPort: true,
-    // 后端 context-path 就是 /api，所以这里只做转发，不做 rewrite
+    // 后端只监听 127.0.0.1（见 application.yml 的 server.address），
+    // 这里必须写 127.0.0.1 而不是 localhost —— 后者可能解析到 ::1 导致 ECONNREFUSED
     proxy: {
       '/api': {
-        target: 'http://localhost:8082',
+        target: 'http://127.0.0.1:8082',
         changeOrigin: true,
       },
     },

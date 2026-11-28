@@ -1,4 +1,8 @@
 server:
+  # 只监听本机回环。手机访问的是 Vite（5173），再由它代理到本机 8082，
+  # 所以后台接口不需要、也不应该直接暴露在局域网里。
+  # 部署到服务器时用环境变量覆盖：SERVER_ADDRESS=0.0.0.0
+  address: ${SERVER_ADDRESS:127.0.0.1}
   port: 8082
   servlet:
     context-path: /api
