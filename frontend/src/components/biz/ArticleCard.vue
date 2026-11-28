@@ -47,14 +47,14 @@ defineProps<{
         -webkit-line-clamp 随之失效。这里只用 shrink-0 + line-clamp。
       -->
       <h2
-        class="line-clamp-2 text-sm font-semibold leading-snug tracking-tight transition-colors group-hover:text-sky-600 lg:text-base dark:group-hover:text-sky-400"
+        class="text-sm font-semibold leading-snug tracking-tight transition-colors group-hover:text-sky-600 lg:text-base dark:group-hover:text-sky-400"
       >
         {{ article.title }}
       </h2>
 
       <p
         v-if="article.summary"
-        class="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-zinc-500 lg:mt-2 lg:text-[13px] dark:text-zinc-400"
+        class="mt-1.5 line-clamp-3 text-[11px] leading-relaxed text-zinc-500 lg:mt-2 lg:line-clamp-5 lg:text-[13px] dark:text-zinc-400"
       >
         {{ article.summary }}
       </p>
