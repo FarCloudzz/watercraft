@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "type-check": "vue-tsc --noEmit",
     "format": "prettier --write src/",
-    "images": "node scripts/optimize-images.mjs"
+    "images": "node scripts/optimize-images.mjs",
+    "icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",

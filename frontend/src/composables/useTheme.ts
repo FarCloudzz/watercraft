@@ -52,6 +52,10 @@ function apply() {
   const root = document.documentElement
   root.classList.toggle('dark', isDark.value)
   root.style.colorScheme = isDark.value ? 'dark' : 'light'
+  // iOS 状态栏、Android 地址栏的颜色也跟着走，否则深色页面顶上会挂一条白条
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', isDark.value ? '#09090b' : '#fafafa')
 }
 
 export function setThemeMode(next: ThemeMode) {
