@@ -149,7 +149,7 @@ const subtitle = computed(() => profile.value?.headline ?? '从水产养殖到�
       class="mx-auto grid w-full max-w-[1352px] grid-cols-1 gap-8 px-4 pb-20 pt-10 lg:h-full lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-6 lg:pb-6 lg:pt-6"
     >
       <!-- 图集（移动端第一块，桌面端左上） -->
-      <div class="lg:col-start-1 lg:row-start-1">
+      <div class="lg:col-start-1 lg:row-start-1 lg:mt-14 lg:self-start">
         <ExpandableGallery
           :images="images"
           class="h-[22rem] w-full rounded-2xl shadow-2xl shadow-black/15 sm:h-[26rem] lg:h-[28rem]"
@@ -158,7 +158,7 @@ const subtitle = computed(() => profile.value?.headline ?? '从水产养殖到�
 
       <!-- 简历（移动端第二块，桌面端右列跨两行） -->
       <section class="order-2 lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:flex lg:min-h-0 lg:flex-col">
-        <header class="mb-6 px-1">
+        <header class="mb-6 px-1 lg:text-center">
           <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">个人简历</h1>
           <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
             {{ subtitle }}

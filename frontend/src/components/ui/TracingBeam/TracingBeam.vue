@@ -126,17 +126,28 @@
     return { top: 0, height: window.innerHeight };
   }
 
-  const computedY1 = computed(
-    () =>
-      mapRange(scrollYProgress.value, 0, 0.8, scrollYProgress.value, svgHeight.value) *
-      (1.4 - scrollPercentage.value),
-  );
+  /**
+   * 渐变段的长度（占线长的比例）。
+   * 太长会像整条线都在发光，太短又看不出进度。
+   */
+  const BAND_RATIO = 0.45;
 
-  const computedY2 = computed(
-    () =>
-      mapRange(scrollYProgress.value, 0, 1, scrollYProgress.value, svgHeight.value - 500) *
-      (1.4 - scrollPercentage.value),
-  );
+  /**
+   * 进度 0~1：线自己「滚过多少」。
+   *
+   * 归一化基准是**线自身的滚动行程**（elementHeight - viewportHeight），
+   * 而不是「线高 + 视口高」—— 后者永远到不了 1，滚到最底部时渐变也走不完。
+   */
+  const progress = ref(0);
+
+  const bandLength = computed(() => Math.max(svgHeight.value * BAND_RATIO, 80));
+
+  const computedY1 = computed(() => {
+    const room = Math.max(svgHeight.value - bandLength.value, 0);
+    return progress.value * room;
+  });
+
+  const computedY2 = computed(() => computedY1.value + bandLength.value);
 
   const spring = useSpring(
     { y1: computedY1.value, y2: computedY2.value },
@@ -156,13 +167,26 @@
 
     const beamRect = tracingBeamRef.value.getBoundingClientRect();
     const viewport = viewportRect();
-    const elementHeight = beamRect.height;
 
-    // 相对滚动容器可视区的位置：0 = 正好贴住容器顶部
+    // 相对滚动容器可视区的位置：0 = 正好贴住容器顶部，负数 = 已被滚上去
     const relativeTop = beamRect.top - viewport.top;
 
-    scrollPercentage.value = (viewport.height - relativeTop) / (viewport.height + elementHeight);
-    scrollYProgress.value = (relativeTop / viewport.height) * -1;
+    // 行程要用**内容高度**算：组件根节点带 h-full，在固定高度的滚动容器里
+    // 会被压成视口高，用它算出来的行程是 0。
+    const contentHeight = svgHeight.value || beamRect.height;
+    const travel = contentHeight - viewport.height;
+    const scrolled = relativeTop <= 0 ? -relativeTop : 0;
+
+    let ratio: number;
+    if (travel > 1) {
+      ratio = scrolled / travel;
+    } else {
+      ratio = (viewport.height - relativeTop) / (viewport.height + contentHeight);
+    }
+
+    progress.value = Math.min(Math.max(ratio, 0), 1);
+    scrollYProgress.value = progress.value;
+    scrollPercentage.value = progress.value;
   }
 
   let resizeObserver: ResizeObserver | null = null;
@@ -196,13 +220,9 @@
     svgHeight.value = tracingBeamContentRef.value.offsetHeight;
   }
 
-  function mapRange(
-    value: number,
-    inMin: number,
-    inMax: number,
-    outMin: number,
-    outMax: number,
-  ): number {
-    return ((value - inMin) * (outMax - outMin)) / (inMax - inMin) + outMin;
-  }
+  // 线长（=内容高度）要到排版后才知道，拿到后必须重算一次进度：
+  // 否则首帧那次算出来的行程是 0，会退回兜底算法、渐变停在中段
+  watch(svgHeight, () => updateScrollYProgress());
+
+
 </script>
