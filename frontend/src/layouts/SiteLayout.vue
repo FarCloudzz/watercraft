@@ -1,11 +1,20 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import SiteHeader from '@/components/biz/SiteHeader.vue'
+
+const route = useRoute()
+
+/**
+ * 首页是全屏开场页，由路由 meta 关掉顶部导航。
+ * 用 meta 而不是写死 path 判断，以后别的页面想全屏也不改这里。
+ */
+const showHeader = computed(() => !route.meta.hideHeader)
 </script>
 
 <template>
   <div class="relative min-h-screen">
-    <!-- 顶部导航随文档流（sticky），不遮挡内容，也不需要页面预留底部空间 -->
-    <SiteHeader />
+    <SiteHeader v-if="showHeader" />
 
     <RouterView />
 
