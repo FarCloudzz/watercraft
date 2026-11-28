@@ -33,7 +33,18 @@
   const orientation = inject(ORIENTATION_INJECTION_KEY, "vertical");
   const magnification = inject(MAGNIFICATION_INJECTION_KEY);
   const isVertical = computed(() => orientation === "vertical");
-  
+
+  /**
+   * 是否支持 hover（即桌面鼠标/触控板）。
+   *
+   * 触摸屏上没有「悬停」这概念，磁吸放大会导致两个问题：
+   *   1. 点一下图标就卡在放大状态（手指抬起不触发 mouseleave）
+   *   2. 放大后的图标在窄屏上撑破 Dock
+   * 所以纯触摸设备直接固定成基础尺寸。
+   */
+  const supportsHover =
+    typeof window !== "undefined" && window.matchMedia("(hover: hover)").matches;
+
   const margin = ref(0);
   
   function calculateDistance(val: number) {
@@ -49,6 +60,9 @@
   }
   
   const iconWidth = computed(() => {
+    // 触摸设备不做磁吸：固定 40px，避免卡在放大态
+    if (!supportsHover) return 40;
+
     const distanceCalc = isVertical.value
       ? calculateDistance(mouseY.value)
       : calculateDistance(mouseX.value);

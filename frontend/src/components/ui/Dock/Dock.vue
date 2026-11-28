@@ -10,7 +10,11 @@
         )
       "
       @mousemove="onMouseMove"
-      @mouseleave="onMouseLeave"
+      @mouseleave="reset"
+      @click="reset"
+      @touchend="reset"
+      @pointercancel="reset"
+      @touchcancel="reset"
     >
       <slot />
     </div>
@@ -56,13 +60,22 @@
   }));
   
   function onMouseMove(e: MouseEvent) {
+    // 必须用 clientX/clientY：DockIcon 里是拿 getBoundingClientRect() 算距离的（视口坐标）。
+    // 用 pageX/pageY 的话，页面一滚动两者就对不上，磁吸效果直接失效。
     requestAnimationFrame(() => {
-      mouseX.value = e.pageX;
-      mouseY.value = e.pageY;
+      mouseX.value = e.clientX;
+      mouseY.value = e.clientY;
     });
   }
-  
-  function onMouseLeave() {
+
+  /**
+   * 让所有图标回到原始大小。
+   *
+   * 触摸屏没有「鼠标移出」这回事：手指点完就抬起来了，但最后一次 mousemove 的坐标
+   * 会一直留着，于是图标就卡在放大状态（要等下一次触摸别处才恢复）。
+   * 所以在 click / touchend / 各种 cancel 上主动复位。
+   */
+  function reset() {
     requestAnimationFrame(() => {
       mouseX.value = Infinity;
       mouseY.value = Infinity;
