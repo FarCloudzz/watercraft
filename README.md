@@ -64,7 +64,7 @@ watercraft/
 
 - [x] **M0-1** 仓库初始化、目录规划、设计文档
 - [x] **M0-2** 后端骨架：聚合 POM + 四模块、启动类、统一响应/异常、Flyway V1–V3（20 张业务表 + 种子数据）、`GET /api/health`
-- [ ] **M0-3** 前端骨架：Vite + TS + Tailwind + Element Plus，能显示一个占位页
+- [x] **M0-3** 前端骨架：Vite 6 + TS 5.8 + Tailwind 3.4 + Element Plus + Pinia + vue-router，首页调 `/api/health` 打通前后端链路
 - [ ] **M1** 认证 + RBAC + 动态菜单 + 列元数据
 - [ ] **M2** 内容域后端（博客 / Wiki / 站点内容）
 - [ ] **M3** 站点前台迁移
@@ -97,7 +97,16 @@ Flyway 会在启动时自动执行 `watercraft-dao/src/main/resources/db/migrati
 
 ### 前端
 
-M0-3 完成后可用：`cd frontend && pnpm install && pnpm dev`
+```bash
+cd frontend
+pnpm install
+pnpm dev        # http://localhost:5173
+pnpm build      # vue-tsc 类型检查 + 打包
+```
+
+`/api` 已由 Vite 代理到 `http://localhost:8082`（**不做 rewrite**，因为后端 context-path 就是 `/api`）。
+
+> 注意用 `http://localhost:5173` 访问，不要用 `127.0.0.1:5173` —— Vite 默认只监听 IPv6 的 `localhost`。
 
 ## 约定
 
