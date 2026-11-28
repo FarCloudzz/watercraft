@@ -3,7 +3,12 @@
       ref="tracingBeamRef"
       :class="cn('relative w-full max-w-4xl mx-auto h-full', $props.class)"
     >
-      <div class="absolute -left-4 top-3 md:-left-12">
+      <!--
+        线的水平位置：容器内 0~20px。
+        桌面端原本是 -left-12(48px)，但使用处的卡片只有 p-8(32px) 内边距，
+        线会被推到卡片左边框上；改成 -left-8(32px)，线落在卡片内部 ~17px 处。
+      -->
+      <div class="absolute -left-4 top-3 md:-left-8">
         <div
           :style="{
             boxShadow: scrollYProgress > 0 ? 'none' : 'rgba(0, 0, 0, 0.24) 0px 3px 8px',
