@@ -51,7 +51,10 @@ public class SecurityConfig {
             "/blog/tags",
             // Wiki：列表与按 keyword 阅读；历史版本仍需登录
             "/wiki/entries",
-            "/wiki/entries/*"
+            "/wiki/entries/*",
+            // 生活记录：前台「生活」页要匿名可读
+            "/life/moments",
+            "/life/moments/*"
     };
 
     private final ObjectMapper objectMapper;

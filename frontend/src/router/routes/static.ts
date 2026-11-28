@@ -34,6 +34,12 @@ export const staticRoutes: RouteRecordRaw[] = [
         meta: { public: true, title: '生活记录' },
       },
       {
+        path: 'life/:id(\\d+)',
+        name: 'lifeDetail',
+        component: () => import('@/views/site/LifeDetail.vue'),
+        meta: { public: true, title: '生活记录' },
+      },
+      {
         path: 'works',
         name: 'works',
         component: () => import('@/views/site/Works.vue'),
@@ -125,6 +131,18 @@ export const staticRoutes: RouteRecordRaw[] = [
           name: 'adminWikiEdit',
           component: () => import('@/views/admin/content/wiki/edit.vue'),
           meta: { title: '编辑词条', access: 'content:wiki:update' },
+        },
+        {
+          path: 'content/life/new',
+          name: 'adminLifeNew',
+          component: () => import('@/views/admin/content/life/edit.vue'),
+          meta: { title: '新建生活记录', access: 'content:life:create' },
+        },
+        {
+          path: 'content/life/:id(\\d+)',
+          name: 'adminLifeEdit',
+          component: () => import('@/views/admin/content/life/edit.vue'),
+          meta: { title: '编辑生活记录', access: 'content:life:update' },
         },
     ],
   },

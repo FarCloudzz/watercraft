@@ -1,70 +1,142 @@
 <script setup lang="ts">
-import { Motion } from 'motion-v'
-import { responsiveImage, type ResponsiveImage } from '@/utils/image'
+import { computed, onMounted, ref } from 'vue'
+import { getLifeMoments } from '@/api/life'
+import type { LifeMomentSummary } from '@/types/life'
+import { formatDate } from '@/utils/date'
 
 /**
- * 生活记录：先做一面照片墙。
+ * 生活记录。
  *
- * 内容后续由 `life_moment` 表驱动（M5 后台可编辑），
- * 现在用仓库里已有的图片占位，不编造文案。
+ * 一条记录 = 一个时间 + 一个地点 + 几句话 + 几张图。
+ * 数据来自 `life_moment`，后台可编辑；图片目前填的是 URL（还没有上传功能）。
  */
-interface Photo {
-  image: ResponsiveImage
-  alt: string
+const PAGE_SIZE = 20
+
+const moments = ref<LifeMomentSummary[]>([])
+const loading = ref(true)
+const loadingMore = ref(false)
+const errorMessage = ref('')
+const total = ref(0)
+const pageNum = ref(1)
+
+const hasMore = computed(() => moments.value.length < total.value)
+
+async function load(append = false) {
+  if (append) loadingMore.value = true
+  else loading.value = true
+  if (!append) errorMessage.value = ''
+
+  try {
+    const target = append ? pageNum.value + 1 : 1
+    const result = await getLifeMoments({ pageNum: target, pageSize: PAGE_SIZE })
+    moments.value = append ? [...moments.value, ...result.list] : result.list
+    total.value = result.total
+    pageNum.value = target
+  } catch {
+    if (!append) {
+      errorMessage.value = '生活记录加载失败，请稍后重试'
+      moments.value = []
+    }
+  } finally {
+    loading.value = false
+    loadingMore.value = false
+  }
 }
 
-const photos: Photo[] = [
-  { image: responsiveImage('photo1'), alt: '生活记录 1' },
-  { image: responsiveImage('dog'), alt: '生活记录 2' },
-  { image: responsiveImage('me2'), alt: '生活记录 3' },
-  { image: responsiveImage('wiki1'), alt: '生活记录 4' },
-  { image: responsiveImage('self2'), alt: '生活记录 5' },
-  { image: responsiveImage('art2'), alt: '生活记录 6' },
-  { image: responsiveImage('me3'), alt: '生活记录 7' },
-  { image: responsiveImage('data1'), alt: '生活记录 8' },
-]
+/** 发生时间优先，没有就用创建时间 —— 和后端排序口径一致 */
+function displayDate(moment: LifeMomentSummary) {
+  return formatDate(moment.takenAt ?? moment.createdAt)
+}
+
+onMounted(() => load())
 </script>
 
 <template>
   <div>
-    <Motion
-      as="div"
-      :initial="{ opacity: 0, y: 40, filter: 'blur(10px)' }"
-      :while-in-view="{ opacity: 1, y: 0, filter: 'blur(0px)' }"
-      :transition="{ delay: 0.2, duration: 0.8, ease: 'easeInOut' }"
-      class="mx-auto w-full max-w-[1352px] px-4 pb-24 pt-10"
-    >
-      <header class="mb-10 text-center">
-        <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">生活记录</h1>
-        <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">一些没有主题的照片</p>
+    <div class="mx-auto w-full max-w-3xl px-3 pb-16 pt-6 lg:px-4">
+      <header class="mb-8">
+        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">生活记录</h1>
+        <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+          一些没有主题的碎片：去哪儿、吃了什么、当天什么心情。
+        </p>
       </header>
 
-      <div class="columns-1 gap-4 sm:columns-2 lg:columns-3">
-        <figure
-          v-for="(photo, index) in photos"
-          :key="photo.alt"
-          class="group mb-4 break-inside-avoid overflow-hidden rounded-xl border border-black/[0.06] shadow-sm dark:border-white/[0.1]"
-          :class="
-            index % 3 === 0 ? 'aspect-[4/5]' : index % 3 === 1 ? 'aspect-[4/3]' : 'aspect-square'
-          "
-        >
-          <img
-            :src="photo.image.src"
-            :srcset="photo.image.srcset"
-            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 92vw"
-            :alt="photo.alt"
-            loading="lazy"
-            decoding="async"
-            class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-          />
-        </figure>
+      <div v-if="loading" class="py-20 text-center text-sm text-zinc-400">加载中…</div>
+
+      <div v-else-if="errorMessage" class="py-20 text-center">
+        <p class="text-sm text-red-500">{{ errorMessage }}</p>
+        <button type="button" class="mt-3 text-sm underline" @click="load()">重试</button>
       </div>
 
-      <div
-        class="mt-10 rounded-xl border border-dashed border-zinc-300 p-6 text-center text-xs text-zinc-400 dark:border-zinc-700 dark:text-zinc-500"
-      >
-        3D 模型展示与时间线会在 M4 接上（模型按约定走外链，不放进仓库）
+      <div v-else-if="moments.length === 0" class="py-20 text-center">
+        <p class="text-4xl">🌿</p>
+        <p class="mt-3 text-sm text-zinc-500">还没有记录</p>
       </div>
-    </Motion>
+
+      <ol v-else class="relative space-y-6 border-l border-black/[0.08] pl-5 dark:border-white/10">
+        <li v-for="moment in moments" :key="moment.id" class="relative">
+          <!-- 时间轴上的点 -->
+          <span
+            class="absolute -left-[1.42rem] top-2 size-2 rounded-full bg-sky-500 ring-4 ring-zinc-50 dark:ring-zinc-950"
+            aria-hidden="true"
+          />
+
+          <article
+            class="overflow-hidden rounded-xl border border-black/[0.08] bg-white shadow-sm dark:border-white/10 dark:bg-zinc-900"
+          >
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 px-3.5 pt-3 text-xs text-zinc-400 lg:px-4">
+              <time class="font-medium text-zinc-500 dark:text-zinc-400">{{ displayDate(moment) }}</time>
+              <span v-if="moment.mood" class="rounded bg-amber-50 px-1.5 py-0.5 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+                {{ moment.mood }}
+              </span>
+              <span v-if="moment.location" class="rounded bg-black/[0.05] px-1.5 py-0.5 dark:bg-white/[0.08]">
+                {{ moment.location }}
+              </span>
+              <span v-if="moment.imageCount > 1" class="ml-auto">{{ moment.imageCount }} 张图</span>
+            </div>
+
+            <h2 v-if="moment.title" class="px-3.5 pt-2 text-base font-semibold lg:px-4">
+              {{ moment.title }}
+            </h2>
+
+            <div v-if="moment.coverUrl" class="mt-2.5">
+              <RouterLink :to="`/life/${moment.id}`">
+                <img
+                  :src="moment.coverUrl"
+                  :alt="moment.title ?? '生活记录'"
+                  loading="lazy"
+                  decoding="async"
+                  class="max-h-[420px] w-full object-cover"
+                />
+              </RouterLink>
+            </div>
+
+            <div class="px-3.5 pb-3.5 pt-2.5 lg:px-4">
+              <RouterLink
+                :to="`/life/${moment.id}`"
+                class="text-sm text-sky-600 underline-offset-4 hover:underline dark:text-sky-400"
+              >
+                查看这条记录 →
+              </RouterLink>
+            </div>
+          </article>
+        </li>
+      </ol>
+
+      <div v-if="!loading && hasMore" class="mt-6 text-center">
+        <button
+          type="button"
+          :disabled="loadingMore"
+          class="rounded-xl border border-black/[0.1] px-4 py-2 text-sm text-zinc-600 transition hover:bg-black/[0.03] disabled:opacity-50 dark:border-white/15 dark:text-zinc-300 dark:hover:bg-white/[0.06]"
+          @click="load(true)"
+        >
+          {{ loadingMore ? '加载中…' : '加载更早的记录' }}
+        </button>
+      </div>
+
+      <p v-if="!loading && moments.length > 0 && !hasMore" class="mt-6 text-center text-xs text-zinc-400">
+        共 {{ total }} 条记录
+      </p>
+    </div>
   </div>
 </template>
