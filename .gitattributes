@@ -1,0 +1,33 @@
+# 统一行尾，避免 Windows / Linux 混合开发产生 diff 噪音
+* text=auto eol=lf
+
+# ========== 3D 模型走 Git LFS ==========
+# 旧项目里 public/models/甜甜圈.glb 单文件 201MB，直接入库会把仓库拖垮。
+# 使用前需执行：git lfs install --local
+*.glb   filter=lfs diff=lfs merge=lfs -text
+*.gltf  filter=lfs diff=lfs merge=lfs -text
+*.fbx   filter=lfs diff=lfs merge=lfs -text
+*.bin   filter=lfs diff=lfs merge=lfs -text
+
+# ========== 二进制素材（普通存储，压缩后再提交） ==========
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.webp  binary
+*.avif  binary
+*.ico   binary
+*.jfif  binary
+*.woff  binary
+*.woff2 binary
+
+*.svg   text
+
+# ========== 脚本行尾 ==========
+*.sh    text eol=lf
+mvnw    text eol=lf
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+
+# ========== 锁文件不做 diff ==========
+pnpm-lock.yaml    -diff
+package-lock.json -diff
