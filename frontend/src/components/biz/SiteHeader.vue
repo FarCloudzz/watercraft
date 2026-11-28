@@ -6,11 +6,10 @@ import ThemeToggle from '@/components/biz/ThemeToggle.vue'
 /**
  * 站点顶部导航。
  *
- * 取代原来的悬浮 Dock / 目录页：所有栏目都直接放在这里，
- * 用户不用先点进「目录」再选卡片。
+ * 由悬浮 Dock / 目录页演进而来：所有栏目都直接放在这里。
+ * 不含「首页」——左上角的站名本身就是回首页的入口，再放一个按钮是重复的。
  */
 const navItems = [
-  { name: 'welcome', label: '首页', to: '/' },
   { name: 'blog', label: '文章', to: '/blog' },
   { name: 'wiki', label: '词条', to: '/wiki' },
   { name: 'works', label: '作品', to: '/works' },
@@ -48,8 +47,8 @@ watch(
     class="sticky top-0 z-50 h-16 border-b border-black/[0.06] bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-950/80"
   >
     <div class="mx-auto flex h-full w-full max-w-6xl items-center gap-3 px-4">
-      <!-- 站名 -->
-      <RouterLink to="/" class="flex shrink-0 items-center gap-2">
+      <!-- 站名兼作「回首页」入口，所以导航里不放首页 -->
+      <RouterLink to="/" title="返回首页" aria-label="watercraft 首页" class="flex shrink-0 items-center gap-2">
         <span
           class="flex size-7 items-center justify-center rounded-lg bg-gradient-to-br from-sky-400 via-indigo-500 to-purple-500 text-sm font-bold text-white"
           aria-hidden="true"

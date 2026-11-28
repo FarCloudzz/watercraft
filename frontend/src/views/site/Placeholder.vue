@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import AuroraBackground from '@/components/ui/AuroraBackground/AuroraBackground.vue'
 
 /**
  * 站点占位页。
@@ -17,8 +16,8 @@ const note = computed(() => (route.meta.note as string) ?? '')
 </script>
 
 <template>
-  <AuroraBackground>
-    <div class="relative z-10 flex flex-col items-center gap-3 px-6 pb-24 pt-10 text-center">
+  <div class="min-h-svh bg-zinc-50 dark:bg-zinc-950">
+    <div class="flex flex-col items-center gap-3 px-6 pb-24 pt-10 text-center">
       <p class="text-5xl">🚧</p>
       <h1 class="text-2xl font-semibold sm:text-3xl">{{ title }}</h1>
       <p class="text-sm text-zinc-500 dark:text-zinc-400">
@@ -32,5 +31,5 @@ const note = computed(() => (route.meta.note as string) ?? '')
         ← 回到首页
       </RouterLink>
     </div>
-  </AuroraBackground>
+  </div>
 </template>

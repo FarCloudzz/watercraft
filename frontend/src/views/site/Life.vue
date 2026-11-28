@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Motion } from 'motion-v'
-import AuroraBackground from '@/components/ui/AuroraBackground/AuroraBackground.vue'
 import { responsiveImage, type ResponsiveImage } from '@/utils/image'
 
 /**
@@ -27,13 +26,13 @@ const photos: Photo[] = [
 </script>
 
 <template>
-  <AuroraBackground>
+  <div class="min-h-svh bg-zinc-50 dark:bg-zinc-950">
     <Motion
       as="div"
       :initial="{ opacity: 0, y: 40, filter: 'blur(10px)' }"
       :while-in-view="{ opacity: 1, y: 0, filter: 'blur(0px)' }"
       :transition="{ delay: 0.2, duration: 0.8, ease: 'easeInOut' }"
-      class="relative z-10 mx-auto w-full max-w-6xl px-4 pb-24 pt-10"
+      class="mx-auto w-full max-w-6xl px-4 pb-24 pt-10"
     >
       <header class="mb-10 text-center">
         <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">生活记录</h1>
@@ -67,5 +66,5 @@ const photos: Photo[] = [
         3D 模型展示与时间线会在 M4 接上（模型按约定走外链，不放进仓库）
       </div>
     </Motion>
-  </AuroraBackground>
+  </div>
 </template>

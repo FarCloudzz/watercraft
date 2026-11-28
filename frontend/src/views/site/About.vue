@@ -2,7 +2,6 @@
 import { Motion } from 'motion-v'
 import { ArrowRight, FolderOpened, Link, Message } from '@element-plus/icons-vue'
 import type { Component } from 'vue'
-import AuroraBackground from '@/components/ui/AuroraBackground/AuroraBackground.vue'
 import ExpandableGallery from '@/components/ui/ExpandableGallery/ExpandableGallery.vue'
 import TracingBeam from '@/components/ui/TracingBeam/TracingBeam.vue'
 
@@ -94,13 +93,13 @@ const contacts: Contact[] = [
 </script>
 
 <template>
-  <AuroraBackground>
+  <div class="min-h-svh bg-zinc-50 dark:bg-zinc-950">
     <Motion
       as="div"
       :initial="{ opacity: 0, y: 40, filter: 'blur(10px)' }"
       :while-in-view="{ opacity: 1, y: 0, filter: 'blur(0px)' }"
       :transition="{ delay: 0.2, duration: 0.8, ease: 'easeInOut' }"
-      class="relative z-10 mx-auto grid w-full max-w-[1500px] grid-cols-1 gap-8 px-4 pb-20 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-6 lg:px-10"
+      class="mx-auto grid w-full max-w-[1500px] grid-cols-1 gap-8 px-4 pb-20 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-6 lg:px-10"
     >
       <!-- 图集（移动端第一块，桌面端左上） -->
       <div class="lg:col-start-1 lg:row-start-1">
@@ -198,5 +197,5 @@ const contacts: Contact[] = [
         </div>
       </section>
     </Motion>
-  </AuroraBackground>
+  </div>
 </template>
