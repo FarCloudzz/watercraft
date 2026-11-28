@@ -20,7 +20,7 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { name: 'blog', label: '文章', to: '/blog', icon: Document },
-  { name: 'wiki', label: '词条', to: '/wiki', icon: Collection },
+  { name: 'wiki', label: 'WiKi', to: '/wiki', icon: Collection },
   { name: 'works', label: '作品', to: '/works', icon: Star },
   { name: 'life', label: '生活', to: '/life', icon: Camera },
   { name: 'about', label: '关于', to: '/about', icon: Avatar },

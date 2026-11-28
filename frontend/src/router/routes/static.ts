@@ -40,6 +40,17 @@ export const staticRoutes: RouteRecordRaw[] = [
         meta: { public: true, title: '个人作品' },
       },
       {
+        path: 'wiki/period',
+        name: 'wikiPeriod',
+        component: SitePlaceholder,
+        meta: {
+          public: true,
+          title: '周期',
+          milestone: 'M2b',
+          note: '按周期归类的词条视图，和「词条」共用 wiki_entry 数据。',
+        },
+      },
+      {
         path: 'wiki',
         name: 'wiki',
         component: SitePlaceholder,

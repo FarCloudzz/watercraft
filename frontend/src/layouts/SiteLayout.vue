@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import SiteHeader from '@/components/biz/SiteHeader.vue'
+import SiteSubHeader from '@/components/biz/SiteSubHeader.vue'
 
 const route = useRoute()
 
@@ -34,6 +35,7 @@ function onDragStart(event: DragEvent) {
       class="mx-auto flex h-full w-full max-w-[1352px] flex-col bg-white sm:rounded-2xl sm:border sm:border-black/10 sm:shadow-xl dark:bg-zinc-950 dark:sm:border-white/10"
     >
       <SiteHeader v-if="showHeader" class="sm:rounded-t-2xl" />
+      <SiteSubHeader v-if="showHeader" />
 
       <!--
         唯一的滚动容器：header 与 footer 在它外面，所以不会被下拉刷新带走。
