@@ -85,6 +85,16 @@ java -jar watercraft-api/target/watercraft-api-0.1.0-SNAPSHOT.jar
 mvn -pl watercraft-api -am spring-boot:run
 ```
 
+跑测试需要独立测试库（见 [docs/05 §5.5](docs/05-开发路线图.md)）：
+
+```sql
+CREATE DATABASE watercraft_test OWNER watercraft ENCODING 'UTF8' TEMPLATE template0;
+```
+
+```bash
+mvn test        # Markdown 渲染/消毒单测 + 数据库链路冒烟测试
+```
+
 验证：
 
 ```bash

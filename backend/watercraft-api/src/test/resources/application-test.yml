@@ -1,0 +1,25 @@
+# 测试专用配置（随仓库提交）
+#
+# 配合 @ActiveProfiles({"local", "test"}) 使用：
+#   - local（application-local.yml，已被 gitignore）：提供数据库密码
+#   - test （本文件）：把数据源指向独立的 watercraft_test 库
+#
+# 独立库的好处：测试可以从空库开始跑完整 Flyway，不碰开发数据；
+# 且能用真实 PostgreSQL（ILIKE / jsonb / ON CONFLICT 都能测），不需要 Docker。
+#
+# 一次性准备：
+#   CREATE DATABASE watercraft_test OWNER watercraft;
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/watercraft_test?currentSchema=public
+    username: watercraft
+    # 故意不写 password：由 local profile（application-local.yml）提供。
+    # 这里若写 ${DB_PASSWORD:}，空的默认值会覆盖掉 local 里的真实密码。
+  flyway:
+    enabled: true
+    clean-disabled: true
+
+logging:
+  level:
+    root: warn
+    com.watercraft: info
