@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowDown, Expand, Fold } from '@element-plus/icons-vue'
+import { ArrowDown, Expand, Fold, HomeFilled } from '@element-plus/icons-vue'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import { useAuthStore } from '@/stores/auth'
 import { useMenuStore } from '@/stores/menu'
@@ -82,6 +82,19 @@ async function handleLogout() {
             </RouterLink>
           </template>
         </nav>
+
+        <!-- 回前台：后台是独立布局，不给入口就只能改地址栏 -->
+        <div class="border-t border-zinc-200 p-2 dark:border-zinc-800">
+          <RouterLink
+            to="/"
+            :title="collapsed ? '返回站点首页' : undefined"
+            class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            :class="collapsed ? 'justify-center' : ''"
+          >
+            <HomeFilled class="size-4 shrink-0" />
+            <span v-if="!collapsed">返回站点</span>
+          </RouterLink>
+        </div>
       </aside>
 
       <!-- 主区域 -->
