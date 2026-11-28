@@ -36,13 +36,13 @@
         aria-hidden="true"
       >
         <path
-          :d="`M 1 0V -36 l 18 24 V ${svgHeight * 0.8} l -18 24V ${svgHeight}`"
+          :d="`M 19 16 V ${svgHeight * 0.8} l -18 24 V ${svgHeight}`"
           fill="none"
           stroke="#9091A0"
           stroke-opacity="0.26"
         ></path>
         <path
-          :d="`M 1 0V -36 l 18 24 V ${svgHeight * 0.8} l -18 24V ${svgHeight}`"
+          :d="`M 19 16 V ${svgHeight * 0.8} l -18 24 V ${svgHeight}`"
           fill="none"
           stroke="url(#gradient)"
           stroke-width="1.25"
