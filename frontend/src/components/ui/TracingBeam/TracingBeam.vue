@@ -18,7 +18,7 @@
         :style="{
           boxShadow: scrollYProgress > 0 ? 'none' : 'rgba(0, 0, 0, 0.24) 0px 3px 8px',
         }"
-        class="absolute top-1 left-[27px] flex size-4 items-center justify-center rounded-full border border-neutral-200 shadow-sm"
+        class="absolute top-0 left-[27px] z-10 flex size-4 items-center justify-center rounded-full border border-neutral-200 shadow-sm"
       >
         <Motion
           :animate="{
