@@ -139,13 +139,14 @@ const subtitle = computed(() => profile.value?.headline ?? '从水产养殖到�
 </script>
 
 <template>
-  <div>
+  <!-- PC 端要撑满一屏，这个外层必须一起给高度，否则里面 Motion 的 lg:h-full 落空 -->
+  <div class="lg:h-full lg:min-h-0">
     <Motion
       as="div"
       :initial="{ opacity: 0, y: 40, filter: 'blur(10px)' }"
       :while-in-view="{ opacity: 1, y: 0, filter: 'blur(0px)' }"
       :transition="{ delay: 0.2, duration: 0.8, ease: 'easeInOut' }"
-      class="mx-auto grid w-full max-w-[1352px] grid-cols-1 gap-8 px-4 pb-20 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-6"
+      class="mx-auto grid w-full max-w-[1352px] grid-cols-1 gap-8 px-4 pb-20 pt-10 lg:h-full lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-6 lg:pb-6 lg:pt-6"
     >
       <!-- 图集（移动端第一块，桌面端左上） -->
       <div class="lg:col-start-1 lg:row-start-1">
@@ -156,7 +157,7 @@ const subtitle = computed(() => profile.value?.headline ?? '从水产养殖到�
       </div>
 
       <!-- 简历（移动端第二块，桌面端右列跨两行） -->
-      <section class="order-2 lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1">
+      <section class="order-2 lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:flex lg:min-h-0 lg:flex-col">
         <header class="mb-6 px-1">
           <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">个人简历</h1>
           <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
@@ -165,7 +166,7 @@ const subtitle = computed(() => profile.value?.headline ?? '从水产养殖到�
         </header>
 
         <div
-          class="rounded-2xl border border-black/[0.08] bg-white/60 p-6 shadow-xl shadow-black/5 backdrop-blur-xl sm:p-8 dark:border-white/[0.12] dark:bg-zinc-900/60"
+          class="rounded-2xl border border-black/[0.08] bg-white/60 p-6 shadow-xl shadow-black/5 backdrop-blur-xl sm:p-8 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col dark:border-white/[0.12] dark:bg-zinc-900/60"
         >
           <!-- 简介：来自 site_profile.bio_md，后端渲染并消毒 -->
           <div
@@ -178,7 +179,8 @@ const subtitle = computed(() => profile.value?.headline ?? '从水产养殖到�
             左边距要给时间轴留出空间：线在容器内 0~20px 处，
             移动端 pl-5(20px) 会让正文正好压在线右边缘上，所以移动端加到 pl-8(32px)。
           -->
-          <TracingBeam class="pl-8 pb-8 md:pl-5 md:pb-10">
+          <div class="lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
+            <TracingBeam class="pl-8 pb-8 md:pl-5 md:pb-10">
             <div class="space-y-10">
               <article v-for="(item, index) in timeline" :key="index">
                 <div
@@ -216,6 +218,7 @@ const subtitle = computed(() => profile.value?.headline ?? '从水产养殖到�
               </article>
             </div>
           </TracingBeam>
+          </div>
         </div>
       </section>
 
