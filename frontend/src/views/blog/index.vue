@@ -149,16 +149,16 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
 
 <template>
   <!-- 阅读页不用极光背景：大面积流动的渐变动画在长时间阅读时很伤眼 -->
-  <div class="min-h-screen bg-zinc-50 dark:bg-zinc-950">
-    <div class="mx-auto w-full max-w-6xl px-4 pb-24 pt-10">
+  <div class="min-h-svh bg-zinc-50 dark:bg-zinc-950 lg:h-[calc(100svh-4rem)] lg:min-h-0 lg:overflow-hidden">
+    <div class="mx-auto flex w-full max-w-6xl flex-col px-4 pb-24 pt-10 lg:h-full lg:min-h-0 lg:pb-4">
       <!-- 标题栏不显示；留一个只有读屏软件能看到的 h1，别让页面没有主标题 -->
       <h1 class="sr-only">文章</h1>
 
       <!-- 桌面：正文在左、筛选在右；移动：筛选在上、正文在下 -->
-      <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_250px]">
+      <div class="grid gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_250px]">
         <!-- ============ 正文列 ============ -->
-        <div class="order-2 min-w-0 lg:order-1">
-          <form class="mb-4 flex items-center gap-2" @submit.prevent="submitSearch">
+        <div class="order-2 flex min-w-0 flex-col lg:order-1 lg:min-h-0">
+          <form class="mb-4 flex shrink-0 items-center gap-2" @submit.prevent="submitSearch">
             <input
               v-model="searchInput"
               type="search"
@@ -192,7 +192,9 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
             </button>
           </div>
 
-          <div v-if="loading" class="py-16 text-center text-sm text-zinc-400">加载中…</div>
+          <!-- 唯一滚动的区域：搜索框与分页因此始终停在原位 -->
+          <div class="lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-2">
+            <div v-if="loading" class="py-16 text-center text-sm text-zinc-400">加载中…</div>
 
           <div v-else-if="errorMessage" class="py-16 text-center">
             <p class="text-sm text-red-500">{{ errorMessage }}</p>
@@ -212,19 +214,20 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
             </button>
           </div>
 
-          <div v-else class="grid gap-6 sm:grid-cols-2">
-            <ArticleCard
-              v-for="(article, index) in articles"
-              :key="article.id"
-              :article="article"
-              :priority="index === 0"
-            />
+            <div v-else class="grid gap-6 sm:grid-cols-2">
+              <ArticleCard
+                v-for="(article, index) in articles"
+                :key="article.id"
+                :article="article"
+                :priority="index === 0"
+              />
+            </div>
           </div>
 
           <!-- 分页：卡片高度固定后，这里的位置也就是固定的 -->
           <nav
             v-if="totalPages > 1"
-            class="mt-8 flex flex-wrap items-center justify-center gap-2 text-sm"
+            class="mt-4 flex shrink-0 flex-wrap items-center justify-center gap-2 text-sm"
             aria-label="分页"
           >
             <button
@@ -280,7 +283,7 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
             </button>
           </nav>
 
-          <p class="mt-6 text-center text-xs text-zinc-400">共 {{ total }} 篇文章</p>
+          <p class="mt-2 shrink-0 text-center text-xs text-zinc-400">共 {{ total }} 篇文章</p>
         </div>
 
         <!-- ============ 侧栏 ============ -->
@@ -288,7 +291,7 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
           min-w-0 不能省：grid 子项默认 min-width:auto，标签那一行（20 个 chip 横排）
           会把整列撑到 900px 宽，导致整页横向滚动。
         -->
-        <aside class="order-1 min-w-0 space-y-3 lg:order-2 lg:space-y-5">
+        <aside class="order-1 min-w-0 space-y-3 lg:order-2 lg:min-h-0 lg:overflow-y-auto lg:pr-1 lg:space-y-5">
           <section
             class="rounded-2xl border border-black/[0.06] bg-white p-3 dark:border-white/10 dark:bg-zinc-900 lg:p-4"
           >

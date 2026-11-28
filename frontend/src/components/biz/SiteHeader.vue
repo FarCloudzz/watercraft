@@ -45,9 +45,9 @@ watch(
 
 <template>
   <header
-    class="sticky top-0 z-50 border-b border-black/[0.06] bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-950/80"
+    class="sticky top-0 z-50 h-16 border-b border-black/[0.06] bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-950/80"
   >
-    <div class="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-4">
+    <div class="mx-auto flex h-full w-full max-w-6xl items-center gap-3 px-4">
       <!-- 站名 -->
       <RouterLink to="/" class="flex shrink-0 items-center gap-2">
         <span
