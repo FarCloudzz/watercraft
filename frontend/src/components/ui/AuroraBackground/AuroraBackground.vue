@@ -9,7 +9,8 @@
         )
       "
     >
-      <div class="fixed inset-0 overflow-hidden z-[0]">
+      <!-- absolute 而不是 fixed：现在它被裁在卡片里，fixed 会铺满整个视口 -->
+      <div class="absolute inset-0 overflow-hidden z-[0]">
         <div
           :class="
             cn(
