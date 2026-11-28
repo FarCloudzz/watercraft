@@ -1,5 +1,14 @@
 /** 站点资料类型 */
 
+/** 一段经历 */
+export interface TimelineItem {
+  period: string | null
+  role: string | null
+  org: string | null
+  points: string[]
+  tags: string[]
+}
+
 export interface SiteProfile {
   displayName: string
   headline: string | null
@@ -11,6 +20,8 @@ export interface SiteProfile {
   resumeHtml: string
   /** 键值对，如 github → 链接 */
   socials: Record<string, string>
+  /** 经历（关于页的时间线） */
+  timeline: TimelineItem[]
   updatedAt: string
 }
 
@@ -21,4 +32,5 @@ export interface ProfilePayload {
   bioMd: string
   resumeMd: string
   socials: Record<string, string>
+  timeline: TimelineItem[]
 }

@@ -13,12 +13,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 @Service
 public class ProfileServiceImpl implements ProfileService {
+
+    private static final int TIMELINE_MAX = 50;
 
     private final SiteProfileMapper profileMapper;
     private final MarkdownRenderer markdownRenderer;
@@ -44,6 +47,7 @@ public class ProfileServiceImpl implements ProfileService {
                 entity.getResumeMd(),
                 markdownRenderer.render(nullToEmpty(entity.getResumeMd())),
                 parseSocials(entity.getSocials()),
+                parseTimeline(entity.getTimeline()),
                 entity.getUpdatedAt()
         );
     }
@@ -64,6 +68,7 @@ public class ProfileServiceImpl implements ProfileService {
         patch.setBioMd(nullToEmpty(command.bioMd()));
         patch.setResumeMd(nullToEmpty(command.resumeMd()));
         patch.setSocials(writeSocials(command.socials()));
+        patch.setTimeline(writeTimeline(command.timeline()));
         profileMapper.updateById(patch);
     }
 
@@ -100,10 +105,62 @@ public class ProfileServiceImpl implements ProfileService {
                 }
             });
         }
+        return writeJson(clean, "社交链接格式不正确");
+    }
+
+    private List<TimelineItem> parseTimeline(String json) {
+        if (!StringUtils.hasText(json)) {
+            return List.of();
+        }
         try {
-            return objectMapper.writeValueAsString(clean);
+            List<TimelineItem> items = objectMapper.readValue(json, new TypeReference<List<TimelineItem>>() {
+            });
+            return items == null ? List.of() : items;
         } catch (Exception e) {
-            throw new BizException(400, "社交链接格式不正确");
+            // 脏数据不该把整页拖垮
+            return List.of();
+        }
+    }
+
+    private String writeTimeline(List<TimelineItem> timeline) {
+        if (timeline == null) {
+            return "[]";
+        }
+        if (timeline.size() > TIMELINE_MAX) {
+            throw new BizException(400, "经历最多 " + TIMELINE_MAX + " 条");
+        }
+        // 只留有用字段，空段直接丢掉，避免库里堆一堆空对象
+        List<TimelineItem> clean = new ArrayList<>(timeline.size());
+        for (TimelineItem item : timeline) {
+            if (item == null || (!StringUtils.hasText(item.period()) && !StringUtils.hasText(item.role()))) {
+                continue;
+            }
+            clean.add(new TimelineItem(
+                    trimToNull(item.period()),
+                    trimToNull(item.role()),
+                    trimToNull(item.org()),
+                    cleanList(item.points()),
+                    cleanList(item.tags())
+            ));
+        }
+        return writeJson(clean, "经历格式不正确");
+    }
+
+    private static List<String> cleanList(List<String> values) {
+        if (values == null) {
+            return List.of();
+        }
+        return values.stream()
+                .filter(v -> v != null && !v.isBlank())
+                .map(String::trim)
+                .toList();
+    }
+
+    private String writeJson(Object value, String errorMessage) {
+        try {
+            return objectMapper.writeValueAsString(value);
+        } catch (Exception e) {
+            throw new BizException(400, errorMessage);
         }
     }
 

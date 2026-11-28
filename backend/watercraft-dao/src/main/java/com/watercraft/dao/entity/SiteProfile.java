@@ -37,5 +37,9 @@ public class SiteProfile {
     @TableField(typeHandler = JsonbStringTypeHandler.class)
     private String socials;
 
+    /** JSON 数组字符串：[{period, role, org, points[], tags[]}] */
+    @TableField(typeHandler = JsonbStringTypeHandler.class)
+    private String timeline;
+
     private OffsetDateTime updatedAt;
 }

@@ -20,7 +20,7 @@ const images = ['/images/me1-960.webp', '/images/me2-960.webp', '/images/me3-960
  * 每段只写「做了什么 + 用什么技术」，不编造数字和业绩。
  * 具体职责请按实际情况改 points —— 目前是根据旧版的关键词整理的。
  */
-const timeline = [
+const fallbackTimeline = [
   {
     period: '2023.7 - 至今',
     role: '高级软件工程师',
@@ -128,6 +128,12 @@ const contacts = computed<Contact[]>(() =>
   contactsFromProfile.value.length > 0 ? contactsFromProfile.value : fallbackContacts,
 )
 
+/** 时间线：库里有就用库里的（后台可编辑），没有就退回下面写死的这份 */
+const timeline = computed(() => {
+  const fromDb = profile.value?.timeline ?? []
+  return fromDb.length > 0 ? fromDb : fallbackTimeline
+})
+
 /** 副标题优先用库里的 headline */
 const subtitle = computed(() => profile.value?.headline ?? '从水产养殖到软件工程，再到智能制造')
 </script>
@@ -170,7 +176,7 @@ const subtitle = computed(() => profile.value?.headline ?? '从水产养殖到�
 
           <TracingBeam class="pl-5">
             <div class="space-y-10">
-              <article v-for="item in timeline" :key="item.period">
+              <article v-for="(item, index) in timeline" :key="index">
                 <div
                   class="mb-2.5 w-fit rounded-full bg-black px-3 py-1 text-xs font-medium text-white dark:bg-white dark:text-black"
                 >
