@@ -111,6 +111,14 @@ public interface ArticleService {
     BlogStats stats();
 
     /**
+     * 编辑器实时预览：把 Markdown 渲染 + 消毒成 HTML，**不落库**。
+     *
+     * <p>放在服务端而不是前端做：渲染规则（commonmark 配置 + jsoup 白名单）只有一份，
+     * 前端预览和最终发布的内容才会完全一致。
+     */
+    String preview(String contentMd);
+
+    /**
      * 分页查询。
      *
      * @param onlyPublished true 时强制只返回已发布（访客视角），忽略 query 里的 status

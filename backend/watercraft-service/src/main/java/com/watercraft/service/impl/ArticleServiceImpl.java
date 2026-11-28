@@ -113,6 +113,11 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
+    public String preview(String contentMd) {
+        return markdownRenderer.render(contentMd == null ? "" : contentMd);
+    }
+
+    @Override
     public ArticleDetail detailById(Long id) {
         BlogArticle article = articleMapper.selectById(id);
         if (article == null) {
@@ -179,8 +184,11 @@ public class ArticleServiceImpl implements ArticleService {
         patch.setVersion(command.version());
         apply(patch, command, id);
 
-        // 首次发布才写发布时间，后续编辑不覆盖
+        // 首次发布才写发布时间：必须是「非发布 → 发布」的状态跃迁。
+        // 只判断 publishedAt 为空是不够的 —— 导入的历史内容本来就是「已发布但没有日期」，
+        // 那样只要改个标题就会被打上今天的日期。
         if (patch.getStatus() != null && patch.getStatus() == STATUS_PUBLISHED
+                && existing.getStatus() != null && existing.getStatus() != STATUS_PUBLISHED
                 && existing.getPublishedAt() == null) {
             patch.setPublishedAt(OffsetDateTime.now());
         }

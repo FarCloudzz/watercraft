@@ -65,6 +65,15 @@ public class BlogArticleController {
         return Result.ok(articleService.detailBySlug(slug, anonymous));
     }
 
+    /** 编辑器实时预览：只渲染 + 消毒，不落库（需登录，不在公开路径里） */
+    @PostMapping("/preview")
+    public Result<String> preview(@RequestBody PreviewCommand command) {
+        return Result.ok(articleService.preview(command.contentMd()));
+    }
+
+    record PreviewCommand(String contentMd) {
+    }
+
     @PostMapping
     @PreAuthorize("hasAuthority('content:article:create')")
     public Result<Long> create(@RequestBody ArticleService.ArticleCommand command) {

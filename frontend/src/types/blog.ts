@@ -62,6 +62,26 @@ export interface ArticleQueryParams {
   keyword?: string
   /** 按原作者筛选（导入的历史内容才有） */
   author?: string
+  /** 后台专用：不传则返回全部状态；访客会被后端强制成 1 */
+  status?: number
+}
+
+/** 新建 / 更新文章的入参 */
+export interface ArticlePayload {
+  title: string
+  slug?: string
+  summary?: string | null
+  coverUrl?: string | null
+  contentMd: string
+  categoryId?: number | null
+  status?: number
+  isTop?: boolean
+  tagIds?: number[]
+  /** 更新时必填（乐观锁） */
+  version?: number
+  /** 导入内容才有，手写文章传 null */
+  sourceAuthor?: string | null
+  sourceUrl?: string | null
 }
 
 /** 目录页统计 */

@@ -86,7 +86,24 @@ export const staticRoutes: RouteRecordRaw[] = [
     name: 'adminLayout',
     component: () => import('@/layouts/AdminLayout.vue'),
     redirect: '/admin/dashboard',
-    children: [],
+    /**
+     * 这里是**静态**子路由：菜单表只登记列表页（/admin/content/article），
+     * 编辑器不是导航入口，没必要往 sys_menu 里塞两个隐藏菜单。
+     */
+    children: [
+      {
+        path: 'content/article/new',
+        name: 'adminArticleNew',
+        component: () => import('@/views/admin/content/article/edit.vue'),
+        meta: { title: '新建文章', access: 'content:article:create' },
+      },
+      {
+        path: 'content/article/:id(\\d+)',
+        name: 'adminArticleEdit',
+        component: () => import('@/views/admin/content/article/edit.vue'),
+        meta: { title: '编辑文章', access: 'content:article:update' },
+      },
+    ],
   },
   {
     path: '/403',

@@ -2,6 +2,7 @@ import http from '@/api/http'
 import type { PageResult } from '@/types/api'
 import type {
   ArticleDetail,
+  ArticlePayload,
   ArticleQueryParams,
   ArticleSummary,
   BlogCategory,
@@ -24,7 +25,34 @@ export function getArticles(params: ArticleQueryParams) {
     ...(params.tagId ? { tagId: params.tagId } : {}),
     ...(params.keyword ? { keyword: params.keyword } : {}),
     ...(params.author ? { author: params.author } : {}),
+    ...(params.status !== undefined && params.status !== null ? { status: params.status } : {}),
   })
+}
+
+/** 后台：按 id 取详情（含 contentMd 与 version） */
+export function getArticleById(id: number) {
+  return http.get<ArticleDetail>(`/blog/articles/id/${id}`)
+}
+
+export function createArticle(body: ArticlePayload) {
+  return http.post<number>('/blog/articles', body)
+}
+
+export function updateArticle(id: number, body: ArticlePayload) {
+  return http.put<void>(`/blog/articles/${id}`, body)
+}
+
+export function publishArticle(id: number) {
+  return http.put<void>(`/blog/articles/${id}/publish`)
+}
+
+export function deleteArticle(id: number) {
+  return http.del<void>(`/blog/articles/${id}`)
+}
+
+/** 编辑器实时预览：服务端渲染同一套规则，保证所见即所得 */
+export function previewMarkdown(contentMd: string) {
+  return http.post<string>('/blog/articles/preview', { contentMd })
 }
 
 /** 目录页统计：总数 / 作者分布 / 年份分布 */
