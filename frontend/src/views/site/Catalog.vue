@@ -81,9 +81,14 @@ function go(target: string) {
       :transition="{ delay: 0.2, duration: 0.8, ease: 'easeInOut' }"
       class="relative z-10 flex flex-wrap justify-center gap-10 px-4 pb-24 pt-32"
     >
-      <CardContainer v-for="(entry, index) in entries" :key="entry.title">
+      <CardContainer
+        v-for="(entry, index) in entries"
+        :key="entry.title"
+        container-class="w-full max-w-[25rem]"
+        class="w-full"
+      >
         <CardBody
-          class="group/card relative h-auto w-96 max-w-full rounded-xl border border-black/[0.1] bg-gray-50 p-6 dark:border-white/[0.2] dark:bg-black dark:hover:shadow-2xl dark:hover:shadow-emerald-500/[0.1]"
+          class="group/card relative h-auto w-full rounded-xl border border-black/[0.1] bg-gray-50 p-6 dark:border-white/[0.2] dark:bg-black dark:hover:shadow-2xl dark:hover:shadow-emerald-500/[0.1]"
         >
           <CardItem
             :translate-z="50"
