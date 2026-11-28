@@ -178,9 +178,9 @@ function onTouchMove(event: TouchEvent) {
     pullY.value = 0
     return
   }
-  // 阻止原生橡皮筋，位移做阻尼
+  // 阻止原生橡皮筋，位移做阻尼；不设上限，手指拉多远提示就展开多高
   event.preventDefault()
-  pullY.value = Math.min(delta * 0.5, 96)
+  pullY.value = delta * 0.5
 }
 
 function onTouchEnd() {
