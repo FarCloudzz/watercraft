@@ -143,7 +143,7 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
 
 <template>
   <AuroraBackground>
-    <div class="relative z-10 mx-auto w-full max-w-5xl px-4 pb-24 pt-28">
+    <div class="relative z-10 mx-auto w-full max-w-5xl px-4 pb-24 pt-16">
       <header class="mb-8 text-center">
         <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">文章</h1>
         <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">写代码、也写为什么这么写</p>

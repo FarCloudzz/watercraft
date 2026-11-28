@@ -33,7 +33,7 @@ onMounted(async () => {
 
 <template>
   <AuroraBackground>
-    <div class="relative z-10 mx-auto w-full max-w-4xl px-4 pb-24 pt-28">
+    <div class="relative z-10 mx-auto w-full max-w-4xl px-4 pb-24 pt-16">
       <RouterLink
         to="/blog"
         class="mb-8 inline-flex items-center gap-1.5 text-sm text-zinc-500 transition hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-white"

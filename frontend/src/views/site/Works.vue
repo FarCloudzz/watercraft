@@ -44,7 +44,7 @@ const projects: Project[] = [
       :initial="{ opacity: 0, y: 40, filter: 'blur(10px)' }"
       :while-in-view="{ opacity: 1, y: 0, filter: 'blur(0px)' }"
       :transition="{ delay: 0.2, duration: 0.8, ease: 'easeInOut' }"
-      class="relative z-10 mx-auto w-full max-w-5xl px-4 pb-24 pt-28"
+      class="relative z-10 mx-auto w-full max-w-5xl px-4 pb-24 pt-16"
     >
       <header class="mb-10 text-center">
         <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">个人作品</h1>
