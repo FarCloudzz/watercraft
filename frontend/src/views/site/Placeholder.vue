@@ -18,7 +18,7 @@ const note = computed(() => (route.meta.note as string) ?? '')
 
 <template>
   <AuroraBackground>
-    <div class="relative z-10 flex flex-col items-center gap-3 px-6 pb-24 pt-16 text-center">
+    <div class="relative z-10 flex flex-col items-center gap-3 px-6 pb-24 pt-10 text-center">
       <p class="text-5xl">🚧</p>
       <h1 class="text-2xl font-semibold sm:text-3xl">{{ title }}</h1>
       <p class="text-sm text-zinc-500 dark:text-zinc-400">

@@ -79,7 +79,7 @@ function go(target: string) {
       :initial="{ opacity: 0, y: 40, filter: 'blur(10px)' }"
       :while-in-view="{ opacity: 1, y: 0, filter: 'blur(0px)' }"
       :transition="{ delay: 0.2, duration: 0.8, ease: 'easeInOut' }"
-      class="relative z-10 flex flex-wrap justify-center gap-10 px-4 pb-24 pt-16"
+      class="relative z-10 flex flex-wrap justify-center gap-10 px-4 pb-24 pt-10"
     >
       <CardContainer
         v-for="(entry, index) in entries"

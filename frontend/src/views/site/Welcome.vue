@@ -8,7 +8,8 @@ const router = useRouter()
 </script>
 
 <template>
-  <AuroraBackground>
+  <!-- 顶部 header 占了 64px 文档流高度，这里要减掉，否则首屏会多出一条滚动条 -->
+  <AuroraBackground class="min-h-[calc(100vh-4rem)]">
     <Motion
       as="div"
       :initial="{ opacity: 0, y: 40, filter: 'blur(10px)' }"

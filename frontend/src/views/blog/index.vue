@@ -150,7 +150,7 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
 <template>
   <!-- 阅读页不用极光背景：大面积流动的渐变动画在长时间阅读时很伤眼 -->
   <div class="min-h-screen bg-zinc-50 dark:bg-zinc-950">
-    <div class="mx-auto w-full max-w-6xl px-4 pb-24 pt-16">
+    <div class="mx-auto w-full max-w-6xl px-4 pb-24 pt-10">
       <header class="mb-6">
         <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">文章</h1>
         <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">

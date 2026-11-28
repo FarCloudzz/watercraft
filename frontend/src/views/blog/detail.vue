@@ -41,7 +41,7 @@ watch(slug, (next) => {
 
 <template>
   <div class="min-h-screen bg-zinc-50 dark:bg-zinc-950">
-    <div class="mx-auto w-full max-w-3xl px-4 pb-24 pt-16">
+    <div class="mx-auto w-full max-w-3xl px-4 pb-24 pt-10">
       <RouterLink
         to="/blog"
         class="mb-8 inline-flex items-center gap-1.5 text-sm text-zinc-500 transition hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-white"
