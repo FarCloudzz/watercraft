@@ -77,10 +77,15 @@ onMounted(load)
       </dl>
     </section>
 
-    <el-button type="primary" :loading="loading" @click="load">重新检测</el-button>
+    <div class="flex items-center gap-3">
+      <el-button type="primary" :loading="loading" @click="load">重新检测</el-button>
+      <RouterLink to="/admin/dashboard">
+        <el-button>进入后台</el-button>
+      </RouterLink>
+    </div>
 
     <footer class="text-xs text-muted-foreground">
-      下一步：M1 认证 + RBAC + 动态菜单
+      M1 已完成：JWT 认证 · 动态菜单 · 菜单管理
     </footer>
   </main>
 </template>
