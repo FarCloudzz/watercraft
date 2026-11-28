@@ -88,7 +88,13 @@ watch(keyword, (next) => {
             <span class="rounded bg-sky-50 px-2 py-0.5 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">
               {{ categoryLabel }}
             </span>
-            <span class="rounded bg-black/[0.05] px-2 py-0.5 dark:bg-white/[0.08]">{{ entry.keyword }}</span>
+            <!-- keyword 和标题一样时就不重复显示了（比如「周期」这种词条） -->
+            <span
+              v-if="entry.keyword !== entry.title"
+              class="rounded bg-black/[0.05] px-2 py-0.5 dark:bg-white/[0.08]"
+            >
+              {{ entry.keyword }}
+            </span>
             <span>最后更新 {{ formatDate(entry.updatedAt) }}</span>
             <span v-if="entry.version > 0">第 {{ entry.version + 1 }} 版</span>
           </div>
