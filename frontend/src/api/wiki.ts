@@ -1,6 +1,12 @@
 import http from '@/api/http'
 import type { PageResult } from '@/types/api'
-import type { WikiDetail, WikiQueryParams, WikiSummary } from '@/types/wiki'
+import type {
+  WikiDetail,
+  WikiPayload,
+  WikiQueryParams,
+  WikiRevision,
+  WikiSummary,
+} from '@/types/wiki'
 
 /**
  * Wiki 词条接口。
@@ -20,4 +26,32 @@ export function getWikiEntries(params: WikiQueryParams) {
 
 export function getWikiEntry(keyword: string) {
   return http.get<WikiDetail>(`/wiki/entries/${encodeURIComponent(keyword)}`)
+}
+
+// ---------------------------------------------------------------- 后台写接口
+
+export function getWikiEntryById(id: number) {
+  return http.get<WikiDetail>(`/wiki/entries/id/${id}`)
+}
+
+export function createWikiEntry(payload: WikiPayload) {
+  return http.post<number>('/wiki/entries', payload)
+}
+
+export function updateWikiEntry(id: number, payload: WikiPayload) {
+  return http.put<void>(`/wiki/entries/${id}`, payload)
+}
+
+export function deleteWikiEntry(id: number) {
+  return http.del<void>(`/wiki/entries/${id}`)
+}
+
+/** 历史版本列表（不含正文） */
+export function getWikiRevisions(entryId: number) {
+  return http.get<WikiRevision[]>(`/wiki/entries/${entryId}/revisions`)
+}
+
+/** 某一版的内容，用于「查看 / 恢复这一版」 */
+export function getWikiRevision(revisionId: number) {
+  return http.get<WikiDetail>(`/wiki/revisions/${revisionId}`)
 }

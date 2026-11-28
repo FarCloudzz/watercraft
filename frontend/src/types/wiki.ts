@@ -41,3 +41,27 @@ export interface WikiQueryParams {
   /** 分类过滤 */
   category?: WikiCategory
 }
+
+/** 历史版本（不含正文） */
+export interface WikiRevision {
+  id: number
+  entryId: number
+  version: number
+  remark: string | null
+  editorId: number | null
+  createdAt: string
+}
+
+/** 新建 / 更新词条的入参 */
+export interface WikiPayload {
+  /** 留空时后端从标题生成 */
+  keyword?: string
+  category?: WikiCategory
+  title: string
+  contentMd: string
+  /** 提交说明，写进历史快照 */
+  remark?: string | null
+  status?: number
+  /** 更新时必填（乐观锁） */
+  version?: number
+}

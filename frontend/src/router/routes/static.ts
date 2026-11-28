@@ -114,6 +114,18 @@ export const staticRoutes: RouteRecordRaw[] = [
         component: () => import('@/views/admin/content/article/edit.vue'),
         meta: { title: '编辑文章', access: 'content:article:update' },
       },
+        {
+          path: 'content/wiki/new',
+          name: 'adminWikiNew',
+          component: () => import('@/views/admin/content/wiki/edit.vue'),
+          meta: { title: '新建词条', access: 'content:wiki:create' },
+        },
+        {
+          path: 'content/wiki/:id(\\d+)',
+          name: 'adminWikiEdit',
+          component: () => import('@/views/admin/content/wiki/edit.vue'),
+          meta: { title: '编辑词条', access: 'content:wiki:update' },
+        },
     ],
   },
   {
