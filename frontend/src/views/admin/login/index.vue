@@ -6,6 +6,8 @@ import { BizError } from '@/api/http'
 import { useAuthStore } from '@/stores/auth'
 import { useMenuStore } from '@/stores/menu'
 import { clearDynamicRoutes } from '@/router/dynamic'
+// 登录页也属于后台，需要 Element Plus 的深色变量（html.dark 下重写 --el-*）
+import 'element-plus/theme-chalk/dark/css-vars.css'
 
 const route = useRoute()
 const router = useRouter()

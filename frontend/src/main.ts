@@ -4,6 +4,7 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import router from './router'
 import { vPerm } from './directives/perm'
+import { initTheme } from './composables/useTheme'
 
 import './styles/tailwind.css'
 import './styles/base.css'
@@ -22,6 +23,9 @@ import './styles/markdown.css'
  *   - 公共站点用到的图标改为直接从 @element-plus/icons-vue 单个 import
  */
 const app = createApp(App)
+
+// 挂载前先定下主题：index.html 的内联脚本已经设过一次，这里把响应式状态对齐
+initTheme()
 
 app.directive('perm', vPerm)
 

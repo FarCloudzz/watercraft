@@ -7,6 +7,10 @@ import { useAuthStore } from '@/stores/auth'
 import { useMenuStore } from '@/stores/menu'
 import { clearDynamicRoutes } from '@/router/dynamic'
 import EpIcon from '@/components/biz/EpIcon.vue'
+import ThemeToggle from '@/components/biz/ThemeToggle.vue'
+// Element Plus 的深色变量（html.dark 下重写 --el-* ）。只在后台的 chunk 里加载，
+// 不影响前台首屏体积。
+import 'element-plus/theme-chalk/dark/css-vars.css'
 import type { MenuNode } from '@/types/models'
 
 const route = useRoute()
@@ -104,22 +108,28 @@ async function handleLogout() {
         >
           <h1 class="text-sm font-medium">{{ pageTitle }}</h1>
 
-          <el-dropdown trigger="click" @command="handleLogout">
-            <span
-              class="flex cursor-pointer items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300"
-            >
-              <el-avatar :size="26" :src="auth.user?.avatarUrl ?? undefined">
-                {{ auth.displayName.slice(0, 1) }}
-              </el-avatar>
-              <span class="hidden sm:inline">{{ auth.displayName }}</span>
-              <ArrowDown class="size-[13px]" />
-            </span>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="logout">退出登录</el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
+          <div class="flex items-center gap-3">
+            <ThemeToggle
+              class="flex size-8 items-center justify-center rounded-md text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            />
+
+            <el-dropdown trigger="click" @command="handleLogout">
+              <span
+                class="flex cursor-pointer items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300"
+              >
+                <el-avatar :size="26" :src="auth.user?.avatarUrl ?? undefined">
+                  {{ auth.displayName.slice(0, 1) }}
+                </el-avatar>
+                <span class="hidden sm:inline">{{ auth.displayName }}</span>
+                <ArrowDown class="size-[13px]" />
+              </span>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item command="logout">退出登录</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </div>
         </header>
 
         <main class="flex-1 overflow-y-auto p-5">

@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import type { Component } from 'vue'
 import { useRoute } from 'vue-router'
 import { Avatar, Camera, Collection, HomeFilled, Setting, Star } from '@element-plus/icons-vue'
+import ThemeToggle from '@/components/biz/ThemeToggle.vue'
 
 /**
  * 站点导航 Dock。
@@ -77,8 +78,13 @@ const isActive = (item: NavItem) => activeName.value === item.name
       </span>
     </RouterLink>
 
-    <!-- 站点导航 / 后台入口之间的分隔 -->
+    <!-- 站点导航 / 工具之间的分隔 -->
     <span class="mx-0.5 h-6 w-px shrink-0 bg-black/10 dark:bg-white/15" aria-hidden="true" />
+
+    <!-- 主题切换：和其它图标一样是 40×40 的方块，只是用中性色区分 -->
+    <ThemeToggle
+      class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-slate-400 to-slate-600 text-white opacity-70 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:opacity-100 hover:shadow-md active:translate-y-0 active:scale-95"
+    />
 
     <RouterLink
       :to="adminItem.to"
