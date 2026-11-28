@@ -30,7 +30,9 @@ public class SecurityConfig {
     private static final String[] PUBLIC_PATHS = {
             "/health",
             "/auth/login",
-            "/auth/logout"
+            "/auth/logout",
+            // 上传的图片要能被博客访客直接看到（静态资源由 WebMvcConfig 映射）
+            "/uploads/**"
     };
 
     private final ObjectMapper objectMapper;

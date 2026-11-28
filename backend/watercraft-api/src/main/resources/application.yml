@@ -4,7 +4,9 @@ server:
     context-path: /api
     encoding:
       charset: UTF-8
-      force: true
+      # 只强制请求编码；不要开 force: true —— 它会给图片等二进制响应的
+      # Content-Type 也追加 ";charset=UTF-8"
+      force-request: true
   shutdown: graceful
 
 spring:
@@ -37,6 +39,12 @@ spring:
     out-of-order: false
   lifecycle:
     timeout-per-shutdown-phase: 20s
+  servlet:
+    multipart:
+      # Spring 默认只有 1MB，必须放开，否则前端传图会被容器直接拒掉
+      max-file-size: 10MB
+      max-request-size: 12MB
+      file-size-threshold: 1MB
 
 mybatis-plus:
   configuration:
@@ -56,6 +64,13 @@ watercraft:
     jwt-secret: ${JWT_SECRET:watercraft-dev-only-secret-please-change-in-production-2026}
     # token 有效期（小时）：168 = 7 天
     token-ttl-hours: 168
+  storage:
+    # 上传根目录，相对启动时的工作目录；已在 .gitignore 里排除
+    root: ./uploads
+    # 前端看到的 URL 前缀，含 context-path；静态资源映射路径由 WebMvcConfig 自动裁掉 /api
+    url-prefix: /api/uploads
+    max-size-bytes: 10485760
+    allowed-extensions: png,jpg,jpeg,webp,gif,avif
 
 logging:
   level:

@@ -75,6 +75,13 @@ public class GlobalExceptionHandler {
         return Result.fail(ErrorCode.BAD_REQUEST.code(), "请求参数不合法：" + e.getMessage());
     }
 
+    /** 上传超过 spring.servlet.multipart.max-file-size 时由容器抛出，别让它变成 500 */
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public Result<Void> handleUploadTooLarge(
+            org.springframework.web.multipart.MaxUploadSizeExceededException e) {
+        return Result.fail(ErrorCode.BAD_REQUEST.code(), "文件超过大小上限：" + e.getMaxUploadSize() + " 字节");
+    }
+
     @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
     public ResponseEntity<Result<Void>> handleAccessDenied(
             org.springframework.security.access.AccessDeniedException e) {

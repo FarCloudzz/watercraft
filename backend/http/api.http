@@ -117,3 +117,36 @@ Content-Type: application/json
 
 ### 18. 退出（清 Cookie）
 POST {{api}}/auth/logout
+
+### ---------------------------------------------------------------------------
+### 文件上传
+### 用法：把下面 < 后面的路径换成你本机的真实图片，然后在 IDEA 里点左侧箭头执行
+### IDEA 的 multipart 语法：Content-Type 用 boundary 分隔，文件用 < 路径 引用
+### ---------------------------------------------------------------------------
+
+# @name uploadFile
+POST {{api}}/system/files
+Authorization: Bearer {{login.response.body.$.data.token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="demo.jpg"
+Content-Type: image/jpeg
+
+< ./demo.jpg
+--WebAppBoundary--
+
+### 取回刚上传的图片（公开，不需要 token）
+GET {{host}}{{uploadFile.response.body.$.data.url}}
+
+### 上传非图片（应返回 400「不支持的文件类型」）
+POST {{api}}/system/files
+Authorization: Bearer {{login.response.body.$.data.token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="note.txt"
+Content-Type: text/plain
+
+< ./note.txt
+--WebAppBoundary--
