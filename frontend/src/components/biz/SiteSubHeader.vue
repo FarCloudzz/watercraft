@@ -84,6 +84,12 @@ function isActive(item: SubNavItem) {
     if (item.label === '原创') return originalOnly.value && !activeAuthor.value
     return activeAuthor.value === item.label
   }
+  if (tab.value === 'wiki') {
+    // 周期更具体，先判它；剩下的 /wiki/** 都算「Caritas 词条」，
+    // 这样词条详情页（/wiki/caritas）也能亮着对应 tab
+    if (item.label === '周期') return route.path.startsWith('/wiki/period')
+    return !route.path.startsWith('/wiki/period')
+  }
   if (item.exact) return route.path === item.exact
   if (item.prefix) return route.path.startsWith(item.prefix)
   return false
