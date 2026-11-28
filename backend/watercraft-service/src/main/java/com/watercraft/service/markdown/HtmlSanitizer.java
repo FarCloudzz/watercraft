@@ -42,4 +42,17 @@ public class HtmlSanitizer {
         }
         return Jsoup.clean(html, "", safelist, outputSettings);
     }
+
+    /**
+     * 从 HTML 里抽纯文本（用于自动摘要）。
+     *
+     * <p>一定要在 {@link #clean(String)} 之后调用：消毒已经丢掉了 {@code <script>} 及其内容，
+     * 从这里取文本就不会把脚本源码带进摘要。
+     */
+    public String toPlainText(String html) {
+        if (html == null || html.isBlank()) {
+            return "";
+        }
+        return Jsoup.parse(html).text();
+    }
 }

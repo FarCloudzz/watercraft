@@ -1,0 +1,86 @@
+package com.watercraft.service;
+
+import com.watercraft.common.query.PageQuery;
+import com.watercraft.common.result.PageResult;
+
+import java.time.OffsetDateTime;
+import java.util.List;
+
+/** 博客文章。 */
+public interface ArticleService {
+
+    /** 列表项（不含正文，省带宽） */
+    record ArticleSummary(
+            Long id,
+            String title,
+            String slug,
+            String summary,
+            String coverUrl,
+            Long categoryId,
+            Integer status,
+            Boolean isTop,
+            Long viewCount,
+            OffsetDateTime publishedAt,
+            OffsetDateTime createdAt
+    ) {
+    }
+
+    /** 详情（后台编辑拿 contentMd，前台阅读拿 contentHtml） */
+    record ArticleDetail(
+            Long id,
+            String title,
+            String slug,
+            String summary,
+            String coverUrl,
+            String contentMd,
+            String contentHtml,
+            Long categoryId,
+            Integer status,
+            Boolean isTop,
+            Long viewCount,
+            OffsetDateTime publishedAt,
+            OffsetDateTime createdAt,
+            OffsetDateTime updatedAt,
+            Integer version,
+            List<TagBrief> tags
+    ) {
+    }
+
+    record TagBrief(Long id, String name, String slug) {
+    }
+
+    /** 新增 / 修改入参；更新时 version 必填 */
+    record ArticleCommand(
+            String title,
+            String slug,
+            String summary,
+            String coverUrl,
+            String contentMd,
+            Long categoryId,
+            Integer status,
+            Boolean isTop,
+            List<Long> tagIds,
+            Integer version
+    ) {
+    }
+
+    /** 列表筛选条件 */
+    record ArticleQuery(Long categoryId, Long tagId, String keyword, Integer status) {
+    }
+
+    PageResult<ArticleSummary> page(PageQuery pageQuery, ArticleQuery query);
+
+    ArticleDetail detailById(Long id);
+
+    /** 按 slug 取，顺带 +1 阅读量 */
+    ArticleDetail detailBySlug(String slug);
+
+    Long create(ArticleCommand command);
+
+    /** @throws com.watercraft.common.exception.BizException 409 当 version 落后 */
+    void update(Long id, ArticleCommand command);
+
+    void publish(Long id);
+
+    void delete(Long id);
+}

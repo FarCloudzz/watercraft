@@ -1,0 +1,85 @@
+package com.watercraft.api.controller;
+
+import com.watercraft.common.query.PageQuery;
+import com.watercraft.common.result.PageResult;
+import com.watercraft.common.result.Result;
+import com.watercraft.service.ArticleService;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * 博客文章。
+ *
+ * <p>M2a 阶段所有接口都要求登录（后台视角）；面向访客的公开读接口留到 M3/M4，
+ * 届时只需要在 SecurityConfig 里放开对应 GET。
+ */
+@RestController
+@RequestMapping("/blog/articles")
+public class BlogArticleController {
+
+    private final ArticleService articleService;
+
+    public BlogArticleController(ArticleService articleService) {
+        this.articleService = articleService;
+    }
+
+    /** 分页 + 筛选：categoryId / tagId / keyword / status */
+    @GetMapping
+    public Result<PageResult<ArticleService.ArticleSummary>> page(
+            PageQuery pageQuery,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) Long tagId,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Integer status) {
+        return Result.ok(articleService.page(pageQuery,
+                new ArticleService.ArticleQuery(categoryId, tagId, keyword, status)));
+    }
+
+    /** 后台编辑：按 id 取，含 contentMd 与 version */
+    @GetMapping("/id/{id}")
+    public Result<ArticleService.ArticleDetail> detailById(@PathVariable Long id) {
+        return Result.ok(articleService.detailById(id));
+    }
+
+    /** 前台阅读：按 slug 取，顺带 +1 阅读量 */
+    @GetMapping("/slug/{slug}")
+    public Result<ArticleService.ArticleDetail> detailBySlug(@PathVariable String slug) {
+        return Result.ok(articleService.detailBySlug(slug));
+    }
+
+    @PostMapping
+    @PreAuthorize("hasAuthority('content:article:create')")
+    public Result<Long> create(@RequestBody ArticleService.ArticleCommand command) {
+        return Result.ok(articleService.create(command));
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('content:article:update')")
+    public Result<Void> update(@PathVariable Long id,
+                               @RequestBody ArticleService.ArticleCommand command) {
+        articleService.update(id, command);
+        return Result.ok();
+    }
+
+    @PutMapping("/{id}/publish")
+    @PreAuthorize("hasAuthority('content:article:publish')")
+    public Result<Void> publish(@PathVariable Long id) {
+        articleService.publish(id);
+        return Result.ok();
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('content:article:delete')")
+    public Result<Void> delete(@PathVariable Long id) {
+        articleService.delete(id);
+        return Result.ok();
+    }
+}

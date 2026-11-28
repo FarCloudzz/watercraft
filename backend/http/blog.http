@@ -95,3 +95,72 @@ Authorization: Bearer {{login.response.body.$.data.token}}
 
 ### 无权访问（未登录 → 401）
 GET {{api}}/blog/categories
+
+### ---------------------------------------------------------------------------
+### 文章
+### ---------------------------------------------------------------------------
+
+### 新建草稿（slug 留空 → 从标题生成；content_html 由服务端渲染并消毒）
+# @name newArticle
+POST {{api}}/blog/articles
+Authorization: Bearer {{login.response.body.$.data.token}}
+Content-Type: application/json
+
+{
+  "title": "M2a 验收文章",
+  "contentMd": "# 标题\n\n正文带 **粗体** 和表格：\n\n| 列 A | 列 B |\n| --- | --- |\n| 1 | 2 |\n\n```java\nint a = 1;\n```\n\n<script>alert('xss')</script>",
+  "categoryId": 2,
+  "status": 0,
+  "tagIds": [1, 2]
+}
+
+### 详情（后台视角：含 contentMd 与 version）
+GET {{api}}/blog/articles/id/{{newArticle.response.body.$.data}}
+Authorization: Bearer {{login.response.body.$.data.token}}
+
+### 更新（必须带 version，否则 400；version 落后则 409）
+PUT {{api}}/blog/articles/{{newArticle.response.body.$.data}}
+Authorization: Bearer {{login.response.body.$.data.token}}
+Content-Type: application/json
+
+{
+  "title": "M2a 验收文章（改）",
+  "contentMd": "# 改过的标题\n\n新正文。",
+  "categoryId": 2,
+  "status": 0,
+  "tagIds": [1],
+  "version": 0
+}
+
+### 用过期的 version 再更新一次 → 409
+PUT {{api}}/blog/articles/{{newArticle.response.body.$.data}}
+Authorization: Bearer {{login.response.body.$.data.token}}
+Content-Type: application/json
+
+{
+  "title": "再改一次",
+  "contentMd": "x",
+  "status": 0,
+  "tagIds": [],
+  "version": 0
+}
+
+### 发布
+PUT {{api}}/blog/articles/{{newArticle.response.body.$.data}}/publish
+Authorization: Bearer {{login.response.body.$.data.token}}
+
+### 分页 + 搜索 + 状态筛选
+GET {{api}}/blog/articles?status=1&keyword=验收&pageNum=1&pageSize=10
+Authorization: Bearer {{login.response.body.$.data.token}}
+
+### 按标签筛选
+GET {{api}}/blog/articles?tagId=2
+Authorization: Bearer {{login.response.body.$.data.token}}
+
+### 按 slug 阅读（每次 +1 阅读量）
+GET {{api}}/blog/articles/slug/m2a-验收文章
+Authorization: Bearer {{login.response.body.$.data.token}}
+
+### 删除
+DELETE {{api}}/blog/articles/{{newArticle.response.body.$.data}}
+Authorization: Bearer {{login.response.body.$.data.token}}
