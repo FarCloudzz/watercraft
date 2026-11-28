@@ -16,7 +16,7 @@ const note = computed(() => (route.meta.note as string) ?? '')
 </script>
 
 <template>
-  <div class="min-h-svh bg-zinc-50 dark:bg-zinc-950">
+  <div>
     <div class="flex flex-col items-center gap-3 px-6 pb-24 pt-10 text-center">
       <p class="text-5xl">🚧</p>
       <h1 class="text-2xl font-semibold sm:text-3xl">{{ title }}</h1>

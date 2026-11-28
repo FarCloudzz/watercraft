@@ -149,7 +149,7 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
 
 <template>
   <!-- 阅读页不用极光背景：大面积流动的渐变动画在长时间阅读时很伤眼 -->
-  <div class="min-h-svh bg-zinc-50 dark:bg-zinc-950 lg:h-[calc(100svh-4rem)] lg:min-h-0 lg:overflow-hidden">
+  <div class="lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-hidden">
     <div class="mx-auto flex w-full max-w-6xl flex-col px-4 pb-24 pt-10 lg:h-full lg:min-h-0 lg:pb-4">
       <!-- 标题栏不显示；留一个只有读屏软件能看到的 h1，别让页面没有主标题 -->
       <h1 class="sr-only">文章</h1>

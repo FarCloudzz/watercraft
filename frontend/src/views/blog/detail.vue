@@ -40,7 +40,7 @@ watch(slug, (next) => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-zinc-50 dark:bg-zinc-950">
+  <div>
     <div class="mx-auto w-full max-w-3xl px-4 pb-24 pt-10">
       <RouterLink
         to="/blog"

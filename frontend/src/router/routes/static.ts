@@ -56,7 +56,7 @@ export const staticRoutes: RouteRecordRaw[] = [
         component: () => import('@/views/blog/index.vue'),
         // 列表页是 app-shell 布局（卡片区独立滚动、分页钉在底部），
         // 页脚会把文档高度顶出一屏，所以这里不渲染
-        meta: { public: true, title: '文章', hideFooter: true },
+        meta: { public: true, title: '文章', hideFooter: true, fixedViewport: true },
       },
       {
         path: 'blog/archive',
