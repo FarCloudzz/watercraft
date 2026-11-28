@@ -150,7 +150,7 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
 <template>
   <!-- 阅读页不用极光背景：大面积流动的渐变动画在长时间阅读时很伤眼 -->
   <div class="lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-hidden">
-    <div class="mx-auto flex w-full max-w-6xl flex-col px-4 pb-24 pt-10 lg:h-full lg:min-h-0 lg:pb-4">
+    <div class="mx-auto flex w-full max-w-6xl flex-col px-3 pb-24 pt-6 sm:px-4 sm:pt-10 lg:h-full lg:min-h-0 lg:pb-4">
       <!-- 标题栏不显示；留一个只有读屏软件能看到的 h1，别让页面没有主标题 -->
       <h1 class="sr-only">文章</h1>
 
@@ -214,7 +214,7 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
             </button>
           </div>
 
-            <div v-else class="grid gap-6 sm:grid-cols-2">
+            <div v-else class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-6">
               <ArticleCard
                 v-for="(article, index) in articles"
                 :key="article.id"
@@ -293,7 +293,7 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
         -->
         <aside class="order-1 min-w-0 space-y-3 lg:order-2 lg:min-h-0 lg:overflow-y-auto lg:pr-1 lg:space-y-5">
           <section
-            class="rounded-2xl border border-black/[0.06] bg-white p-3 dark:border-white/10 dark:bg-zinc-900 lg:p-4"
+            class="hidden rounded-2xl border border-black/[0.06] bg-white p-3 dark:border-white/10 dark:bg-zinc-900 lg:block lg:p-4"
           >
             <RouterLink
               to="/blog/archive"
@@ -339,7 +339,7 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
 
           <section
             v-if="tags.length"
-            class="rounded-2xl border border-black/[0.06] bg-white p-3 dark:border-white/10 dark:bg-zinc-900 lg:p-4"
+            class="hidden rounded-2xl border border-black/[0.06] bg-white p-3 dark:border-white/10 dark:bg-zinc-900 lg:block lg:p-4"
           >
             <h2 class="mb-3 text-sm font-semibold text-zinc-700 dark:text-zinc-200">
               标签

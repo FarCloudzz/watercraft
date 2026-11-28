@@ -22,7 +22,7 @@ const isFixedViewport = computed(() => !!route.meta.fixedViewport)
     <RouterView />
   </div>
 
-  <div v-else class="min-h-svh bg-zinc-100 pl-3 pr-3 dark:bg-zinc-900 sm:pl-4 sm:pr-4 lg:pl-6 lg:pr-6">
+  <div v-else class="min-h-svh bg-zinc-100 pl-2 pr-2 dark:bg-zinc-900 sm:pl-4 sm:pr-4 lg:pl-6 lg:pr-6">
     <!--
       顶部不留白：header 是 sticky 的，若卡片上方有间隙，吸顶后会「浮」在卡片外。
       圆角放在 header / footer 自己身上，卡片本身不开 overflow-hidden（会破坏 sticky）。
