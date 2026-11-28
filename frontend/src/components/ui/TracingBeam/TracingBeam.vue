@@ -6,28 +6,16 @@
     <!--
       线的水平位置：容器内 0~20px。
       桌面端原本是 -left-12(48px)，但使用处的卡片只有 p-8(32px) 内边距，
-      线会被推到卡片左边框上；改成 -left-8(32px)，线落在卡片内部 ~17px 处。
-    -->
-    <!--
-      top-0 而不是 top-3：圆点若是占位的流内元素，SVG 会被顶下去 28px，
-      线尾就会落到内容底部之下 —— 而绝对定位不参与滚动高度，滚到底那一段永远看不到。
-      所以圆点改成绝对定位，SVG 从容器顶端开始，线长 = 内容高度。
+      线会被推到卡片左边框上；统一成净 0（-left-4 配 svg 的 ml-4），线完全落在容器内。
     -->
     <div class="absolute -left-4 top-0">
+      <!-- 端点：压在线的起点上，线从圆的中心往下画 -->
       <div
-        :style="{
-          boxShadow: scrollYProgress > 0 ? 'none' : 'rgba(0, 0, 0, 0.24) 0px 3px 8px',
-        }"
-        class="absolute top-0 left-[27px] z-10 flex size-4 items-center justify-center rounded-full border border-neutral-200 shadow-sm"
+        class="absolute top-0 left-[27px] z-10 flex size-4 items-center justify-center rounded-full border border-neutral-200 bg-white shadow-sm dark:border-neutral-700 dark:bg-zinc-900"
       >
-        <Motion
-          :animate="{
-            backgroundColor: scrollYProgress > 0 ? 'white' : 'var(--emerald-500)',
-            borderColor: scrollYProgress > 0 ? 'white' : 'var(--emerald-600)',
-          }"
-          class="size-2 rounded-full border border-neutral-300 bg-white"
-        />
+        <span class="size-2 rounded-full bg-emerald-500" />
       </div>
+
       <svg
         :viewBox="`0 0 20 ${svgHeight}`"
         width="20"
@@ -35,46 +23,47 @@
         class="ml-4 block"
         aria-hidden="true"
       >
+        <!-- 底轨：整条线始终可见，颜色很淡 -->
         <path
-          :d="`M 19 16 V ${svgHeight * 0.8} l -18 24 V ${svgHeight}`"
+          ref="trackRef"
+          :d="beamPath"
           fill="none"
           stroke="#9091A0"
           stroke-opacity="0.26"
-        ></path>
+        />
+
+        <!--
+          已填充的部分：靠 stroke-dashoffset 从顶部往下长。
+          这里不用"移动的色带"——那样一进页面就有 45% 是亮的，看起来像已经填满了。
+        -->
         <path
-          :d="`M 19 16 V ${svgHeight * 0.8} l -18 24 V ${svgHeight}`"
+          :d="beamPath"
           fill="none"
-          stroke="url(#gradient)"
-          stroke-width="1.25"
+          stroke="url(#beam-gradient)"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          :stroke-dasharray="pathLength"
+          :stroke-dashoffset="spring.offset"
           class="motion-reduce:hidden"
-        ></path>
+        />
+
         <defs>
           <linearGradient
-            id="gradient"
+            id="beam-gradient"
             gradientUnits="userSpaceOnUse"
             x1="0"
             x2="0"
-            :y1="spring.y1"
-            :y2="spring.y2"
+            y1="0"
+            :y2="svgHeight"
           >
-            <stop
-              stop-color="#18CCFC"
-              stop-opacity="0"
-            ></stop>
-            <stop stop-color="#18CCFC"></stop>
-            <stop
-              offset="0.325"
-              stop-color="#6344F5"
-            ></stop>
-            <stop
-              offset="1"
-              stop-color="#AE48FF"
-              stop-opacity="0.45"
-            ></stop>
+            <stop offset="0" stop-color="#18CCFC" />
+            <stop offset="0.45" stop-color="#6344F5" />
+            <stop offset="1" stop-color="#AE48FF" />
           </linearGradient>
         </defs>
       </svg>
     </div>
+
     <div ref="tracingBeamContentRef">
       <slot />
     </div>
@@ -82,7 +71,6 @@
 </template>
 
 <script lang="ts" setup>
-  import { Motion } from "motion-v";
   import { cn } from "@/utils/cn";
   import { useSpring } from "vue-use-spring";
   import { ref, computed, onMounted, onUnmounted, watch } from "vue";
@@ -93,16 +81,23 @@
 
   const tracingBeamRef = ref<HTMLDivElement>();
   const tracingBeamContentRef = ref<HTMLDivElement>();
+  const trackRef = ref<SVGPathElement>();
 
-  const scrollYProgress = ref(0);
   const svgHeight = ref(0);
-  const scrollPercentage = ref(0);
+  const pathLength = ref(0);
+  /** 0~1：这条线被"填"了多少 */
+  const progress = ref(0);
+
+  /** 线的路径：从端点下方开始，中间一个折角，最后落在内容底部 */
+  const beamPath = computed(
+    () => `M 19 16 V ${svgHeight.value * 0.8} l -18 24 V ${svgHeight.value}`,
+  );
 
   /**
    * 真正的滚动容器。
    *
-   * 站点整体是「body 不滚、内部容器滚」的布局，所以不能直接监听 window ——
-   * 那样这条渐变线只会停在初始位置。这里往上找最近的可滚动祖先：
+   * 站点整体是「body 不滚、内部容器滚」的布局，所以不能直接监听 window。
+   * 这里往上找最近的可滚动祖先：
    *   - 关于页 PC：时间线自己那个 overflow-y-auto 容器
    *   - 关于页移动端：SiteLayout 的内容容器
    * 找不到才退回 window。
@@ -114,7 +109,10 @@
     while (node && node !== document.body) {
       const style = getComputedStyle(node);
       const overflowY = style.overflowY;
-      if ((overflowY === "auto" || overflowY === "scroll") && node.scrollHeight > node.clientHeight + 1) {
+      if (
+        (overflowY === "auto" || overflowY === "scroll") &&
+        node.scrollHeight > node.clientHeight + 1
+      ) {
         return node;
       }
       node = node.parentElement;
@@ -131,40 +129,13 @@
     return { top: 0, height: window.innerHeight };
   }
 
-  /**
-   * 渐变段的长度（占线长的比例）。
-   * 太长会像整条线都在发光，太短又看不出进度。
-   */
-  const BAND_RATIO = 0.45;
+  /** dashoffset：整条路径长度减去已经填的部分 */
+  const dashOffset = computed(() => pathLength.value * (1 - progress.value));
 
-  /**
-   * 进度 0~1：线自己「滚过多少」。
-   *
-   * 归一化基准是**线自身的滚动行程**（elementHeight - viewportHeight），
-   * 而不是「线高 + 视口高」—— 后者永远到不了 1，滚到最底部时渐变也走不完。
-   */
-  const progress = ref(0);
+  const spring = useSpring({ offset: 0 }, { tension: 90, friction: 26, precision: 0.5 });
 
-  const bandLength = computed(() => Math.max(svgHeight.value * BAND_RATIO, 80));
-
-  const computedY1 = computed(() => {
-    const room = Math.max(svgHeight.value - bandLength.value, 0);
-    return progress.value * room;
-  });
-
-  const computedY2 = computed(() => computedY1.value + bandLength.value);
-
-  const spring = useSpring(
-    { y1: computedY1.value, y2: computedY2.value },
-    { tension: 80, friction: 26, precision: 0.01 },
-  );
-
-  watch(computedY1, (newY1) => {
-    spring.y1 = newY1;
-  });
-
-  watch(computedY2, (newY2) => {
-    spring.y2 = newY2;
+  watch(dashOffset, (value) => {
+    spring.offset = value;
   });
 
   function updateScrollYProgress() {
@@ -179,39 +150,88 @@
     // 行程要用**内容高度**算：组件根节点带 h-full，在固定高度的滚动容器里
     // 会被压成视口高，用它算出来的行程是 0。
     const contentHeight = svgHeight.value || beamRect.height;
-    const travel = contentHeight - viewport.height;
-    const scrolled = relativeTop <= 0 ? -relativeTop : 0;
+
+    // 两种场景要用两种归一化，不能混：
+    //  PC：滚动容器装的就是这条线（容器内容 ≈ 线），进度 = 线被滚过去多少 / 可滚距离。
+    //      用「进入视口」的算法会让初始进度不是 0。
+    //  移动端：线嵌在长页面里，进度应该等于「线露出来了多少」，到页面底部正好填满。
+    const scrollRange = scrollParent.value
+      ? scrollParent.value.scrollHeight - scrollParent.value.clientHeight
+      : Number.POSITIVE_INFINITY;
+    const beamIsTheContent = scrollRange <= contentHeight + 80;
 
     let ratio: number;
-    if (travel > 1) {
-      ratio = scrolled / travel;
+    if (beamIsTheContent) {
+      const travel = contentHeight - viewport.height;
+      const scrolled = relativeTop <= 0 ? -relativeTop : 0;
+      ratio = travel > 1 ? scrolled / travel : 0;
     } else {
-      ratio = (viewport.height - relativeTop) / (viewport.height + contentHeight);
+      const viewportBottom = viewport.top + viewport.height;
+      const beamTop = beamRect.top;
+      ratio = (viewportBottom - beamTop) / contentHeight;
     }
 
     progress.value = Math.min(Math.max(ratio, 0), 1);
-    scrollYProgress.value = progress.value;
-    scrollPercentage.value = progress.value;
   }
 
+  /** 路径长度要拿到实际几何后才准 */
+  function measurePath() {
+    if (!trackRef.value) return;
+    try {
+      pathLength.value = trackRef.value.getTotalLength();
+    } catch {
+      pathLength.value = 0;
+    }
+    // 高度为 0 时 path 退化，长度会量成 0，按直线估个兜底值
+    if (!pathLength.value || pathLength.value < 1) {
+      pathLength.value = svgHeight.value * 1.05;
+    }
+  }
+
+  function updateSVGHeight() {
+    if (!tracingBeamContentRef.value) return;
+    svgHeight.value = tracingBeamContentRef.value.offsetHeight;
+  }
+
+  // 高度变化后要重算。必须等 DOM 打完补丁（flush: 'post'）再量长度：
+  // 否则量到的是上一条 path（高度还 0），getTotalLength() 会返回 0，线根本画不出来。
+  let firstMeasure = true;
+  watch(
+    svgHeight,
+    () => {
+      measurePath();
+      updateScrollYProgress();
+      if (firstMeasure) {
+        // 首次量到真实长度时直接摆到当前进度，不播动画
+        spring.offset = dashOffset.value;
+        firstMeasure = false;
+      }
+    },
+    { flush: 'post' },
+  );
+
   let resizeObserver: ResizeObserver | null = null;
-  /** 实际挂监听的滚动目标（在 onMounted 里确定，卸载时按它清理） */
   let scrollTarget: HTMLElement | Window = window;
 
   onMounted(() => {
     scrollParent.value = findScrollParent(tracingBeamRef.value ?? null);
     scrollTarget = scrollParent.value ?? window;
 
-    scrollTarget.addEventListener("scroll", updateScrollYProgress as EventListener, { passive: true });
+    scrollTarget.addEventListener("scroll", updateScrollYProgress as EventListener, {
+      passive: true,
+    });
     window.addEventListener("resize", updateScrollYProgress);
 
+    updateSVGHeight();
+    measurePath();
     updateScrollYProgress();
+    // 初始不播动画：直接把 offset 摆到当前进度
+    spring.offset = dashOffset.value;
 
     resizeObserver = new ResizeObserver(() => updateSVGHeight());
     if (tracingBeamContentRef.value) {
       resizeObserver.observe(tracingBeamContentRef.value);
     }
-    updateSVGHeight();
   });
 
   onUnmounted(() => {
@@ -219,15 +239,4 @@
     window.removeEventListener("resize", updateScrollYProgress);
     resizeObserver?.disconnect();
   });
-
-  function updateSVGHeight() {
-    if (!tracingBeamContentRef.value) return;
-    svgHeight.value = tracingBeamContentRef.value.offsetHeight;
-  }
-
-  // 线长（=内容高度）要到排版后才知道，拿到后必须重算一次进度：
-  // 否则首帧那次算出来的行程是 0，会退回兜底算法、渐变停在中段
-  watch(svgHeight, () => updateScrollYProgress());
-
-
 </script>
