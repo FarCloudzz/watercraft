@@ -56,7 +56,7 @@ watch(keyword, (next) => {
 </script>
 
 <template>
-  <div class="select-text">
+  <div class="min-h-full bg-white select-text dark:bg-zinc-950">
     <div class="mx-auto w-full max-w-3xl px-3 pb-16 pt-4 lg:px-4">
       <RouterLink
         :to="backTo"

@@ -49,7 +49,7 @@ watch(slug, (next) => {
 
 <template>
   <!-- 唯一允许选中复制的页面：给整棵子树放开 user-select -->
-  <div class="select-text">
+  <div class="min-h-full bg-white select-text dark:bg-zinc-950">
     <div class="mx-auto w-full max-w-3xl px-4 pb-24 pt-10">
       <RouterLink
         to="/blog"
