@@ -7,6 +7,7 @@ import com.watercraft.common.exception.BizException;
 import com.watercraft.common.query.PageQuery;
 import com.watercraft.common.result.ErrorCode;
 import com.watercraft.common.result.PageResult;
+import com.watercraft.dao.dto.ArticleBriefRow;
 import com.watercraft.dao.entity.BlogArticle;
 import com.watercraft.dao.mapper.BlogArticleMapper;
 import com.watercraft.dao.mapper.BlogArticleTagMapper;
@@ -115,6 +116,25 @@ public class ArticleServiceImpl implements ArticleService {
     @Override
     public String preview(String contentMd) {
         return markdownRenderer.render(contentMd == null ? "" : contentMd);
+    }
+
+    @Override
+    public ArticleNeighbors neighborsBySlug(String slug) {
+        BlogArticle article = articleMapper.selectOne(new LambdaQueryWrapper<BlogArticle>()
+                .eq(BlogArticle::getSlug, slug)
+                .last("limit 1"));
+        if (article == null) {
+            throw BizException.of(ErrorCode.NOT_FOUND, "文章不存在：" + slug);
+        }
+        Long id = article.getId();
+        return new ArticleNeighbors(
+                toNeighbor(articleMapper.selectPrev(id)),
+                toNeighbor(articleMapper.selectNext(id)),
+                toNeighbor(articleMapper.selectRandom(id)));
+    }
+
+    private static ArticleNeighbor toNeighbor(ArticleBriefRow row) {
+        return row == null ? null : new ArticleNeighbor(row.id(), row.title(), row.slug());
     }
 
     @Override

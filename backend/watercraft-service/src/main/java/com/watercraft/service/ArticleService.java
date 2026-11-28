@@ -52,6 +52,14 @@ public interface ArticleService {
     ) {
     }
 
+    /** 阅读页底部导航用的一篇文章 */
+    record ArticleNeighbor(Long id, String title, String slug) {
+    }
+
+    /** 上一篇 / 下一篇 / 随机一篇（没有则为 null） */
+    record ArticleNeighbors(ArticleNeighbor prev, ArticleNeighbor next, ArticleNeighbor random) {
+    }
+
     record TagBrief(Long id, String name, String slug) {
     }
 
@@ -126,6 +134,9 @@ public interface ArticleService {
     PageResult<ArticleSummary> page(PageQuery pageQuery, ArticleQuery query, boolean onlyPublished);
 
     ArticleDetail detailById(Long id);
+
+    /** 上一篇 / 下一篇 / 随机一篇，只统计已发布 */
+    ArticleNeighbors neighborsBySlug(String slug);
 
     /**
      * 按 slug 取，顺带 +1 阅读量。

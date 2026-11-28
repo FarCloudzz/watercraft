@@ -92,3 +92,16 @@ export interface BlogStats {
   authors: { name: string; count: number }[]
   years: { year: number; count: number }[]
 }
+
+/** 阅读页底部的相邻文章 */
+export interface ArticleNeighbor {
+  id: number
+  title: string
+  slug: string
+}
+
+export interface ArticleNeighbors {
+  prev: ArticleNeighbor | null
+  next: ArticleNeighbor | null
+  random: ArticleNeighbor | null
+}

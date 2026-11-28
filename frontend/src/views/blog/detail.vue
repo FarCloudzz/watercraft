@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { getArticleBySlug } from '@/api/blog'
-import type { ArticleDetail } from '@/types/blog'
+import { getArticleBySlug, getArticleNeighbors } from '@/api/blog'
+import type { ArticleDetail, ArticleNeighbors } from '@/types/blog'
 import { formatDate } from '@/utils/date'
 
 const route = useRoute()
@@ -10,6 +10,8 @@ const route = useRoute()
 const article = ref<ArticleDetail | null>(null)
 const loading = ref(true)
 const notFound = ref(false)
+/** 上一篇 / 下一篇 / 随机一篇 */
+const neighbors = ref<ArticleNeighbors | null>(null)
 
 const slug = computed(() => String(route.params.slug ?? ''))
 
@@ -19,11 +21,17 @@ async function load(target: string) {
   article.value = null
 
   try {
-    const detail = await getArticleBySlug(target)
+    const [detail, adjacent] = await Promise.all([
+      getArticleBySlug(target),
+      // 邻居取失败不影响正文
+      getArticleNeighbors(target).catch(() => null),
+    ])
     article.value = detail
+    neighbors.value = adjacent
     document.title = `${detail.title} · watercraft`
   } catch {
     notFound.value = true
+    neighbors.value = null
   } finally {
     loading.value = false
   }
@@ -97,7 +105,41 @@ watch(slug, (next) => {
         -->
         <div class="article-content" v-html="article.contentHtml" />
 
-        <footer class="mt-16 border-t border-black/[0.06] pt-6 dark:border-white/10">
+        <!-- 上一篇 / 下一篇 / 随机一篇 -->
+        <nav v-if="neighbors" class="mt-12 grid gap-2 sm:grid-cols-2" aria-label="相邻文章">
+          <RouterLink
+            v-if="neighbors.prev"
+            :to="{ name: 'blogDetail', params: { slug: neighbors.prev.slug } }"
+            class="group flex flex-col gap-1 rounded-xl border border-black/[0.08] p-3 transition hover:border-sky-300 hover:bg-black/[0.02] dark:border-white/10 dark:hover:border-sky-500/40 dark:hover:bg-white/[0.03]"
+          >
+            <span class="text-[11px] text-zinc-400">← 上一篇</span>
+            <span class="line-clamp-1 text-sm text-zinc-700 group-hover:text-sky-600 dark:text-zinc-200 dark:group-hover:text-sky-400">
+              {{ neighbors.prev.title }}
+            </span>
+          </RouterLink>
+
+          <RouterLink
+            v-if="neighbors.next"
+            :to="{ name: 'blogDetail', params: { slug: neighbors.next.slug } }"
+            class="group flex flex-col gap-1 rounded-xl border border-black/[0.08] p-3 transition hover:border-sky-300 hover:bg-black/[0.02] sm:items-end sm:text-right dark:border-white/10 dark:hover:border-sky-500/40 dark:hover:bg-white/[0.03]"
+          >
+            <span class="text-[11px] text-zinc-400">下一篇 →</span>
+            <span class="line-clamp-1 text-sm text-zinc-700 group-hover:text-sky-600 dark:text-zinc-200 dark:group-hover:text-sky-400">
+              {{ neighbors.next.title }}
+            </span>
+          </RouterLink>
+        </nav>
+
+        <RouterLink
+          v-if="neighbors?.random"
+          :to="{ name: 'blogDetail', params: { slug: neighbors.random.slug } }"
+          class="mt-2 flex items-center justify-center gap-2 rounded-xl border border-dashed border-black/[0.12] px-3 py-2.5 text-sm text-zinc-500 transition hover:border-sky-300 hover:text-sky-600 dark:border-white/15 dark:text-zinc-400 dark:hover:border-sky-500/40 dark:hover:text-sky-400"
+        >
+          <span aria-hidden="true">🎲</span>
+          <span>随便看一篇</span>
+        </RouterLink>
+
+        <footer class="mt-12 border-t border-black/[0.06] pt-6 dark:border-white/10">
           <!-- 导入的历史内容必须保留署名与出处 -->
           <div
             v-if="article.sourceAuthor || article.sourceUrl"

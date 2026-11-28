@@ -2,6 +2,7 @@ import http from '@/api/http'
 import type { PageResult } from '@/types/api'
 import type {
   ArticleDetail,
+  ArticleNeighbors,
   ArticlePayload,
   ArticleQueryParams,
   ArticleSummary,
@@ -48,6 +49,11 @@ export function publishArticle(id: number) {
 
 export function deleteArticle(id: number) {
   return http.del<void>(`/blog/articles/${id}`)
+}
+
+/** 上一篇 / 下一篇 / 随机一篇（匿名可读，只返回已发布） */
+export function getArticleNeighbors(slug: string) {
+  return http.get<ArticleNeighbors>(`/blog/articles/slug/${encodeURIComponent(slug)}/neighbors`)
 }
 
 /** 编辑器实时预览：服务端渲染同一套规则，保证所见即所得 */

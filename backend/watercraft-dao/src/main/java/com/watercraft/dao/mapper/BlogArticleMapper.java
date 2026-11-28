@@ -2,6 +2,7 @@ package com.watercraft.dao.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.watercraft.dao.dto.ArticleBriefRow;
 import com.watercraft.dao.dto.AuthorCountRow;
 import com.watercraft.dao.dto.TagBriefRow;
 import com.watercraft.dao.dto.YearCountRow;
@@ -70,6 +71,40 @@ public interface BlogArticleMapper extends BaseMapper<BlogArticle> {
             order by 1 desc
             """)
     List<YearCountRow> selectYearCounts();
+
+    // ---- 上一篇 / 下一篇 / 随机一篇 ----
+    // 列表按 id 倒序（导入内容没有 published_at，实际顺序就是 id 倒序），
+    // 所以「上一篇」= 列表里排在它上面（更新，id 更大），「下一篇」= 排在它下面（更旧，id 更小）。
+
+    /** 上一篇：列表中位于当前文章上方（更新） */
+    @Select("""
+            select id, title, slug
+            from blog_article
+            where is_deleted = 0 and status = 1 and id > #{id}
+            order by id asc
+            limit 1
+            """)
+    ArticleBriefRow selectPrev(@Param("id") Long id);
+
+    /** 下一篇：列表中位于当前文章下方（更旧） */
+    @Select("""
+            select id, title, slug
+            from blog_article
+            where is_deleted = 0 and status = 1 and id < #{id}
+            order by id desc
+            limit 1
+            """)
+    ArticleBriefRow selectNext(@Param("id") Long id);
+
+    /** 随机一篇（排除自身） */
+    @Select("""
+            select id, title, slug
+            from blog_article
+            where is_deleted = 0 and status = 1 and id <> #{id}
+            order by random()
+            limit 1
+            """)
+    ArticleBriefRow selectRandom(@Param("id") Long id);
 
     @Update("update blog_article set view_count = view_count + 1 where id = #{id}")
     int incrementViewCount(@Param("id") Long id);

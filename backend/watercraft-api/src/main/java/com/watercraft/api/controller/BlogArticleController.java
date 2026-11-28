@@ -65,6 +65,12 @@ public class BlogArticleController {
         return Result.ok(articleService.detailBySlug(slug, anonymous));
     }
 
+    /** 阅读页底部：上一篇 / 下一篇 / 随机一篇（匿名可读，只返回已发布） */
+    @GetMapping("/slug/{slug}/neighbors")
+    public Result<ArticleService.ArticleNeighbors> neighbors(@PathVariable String slug) {
+        return Result.ok(articleService.neighborsBySlug(slug));
+    }
+
     /** 编辑器实时预览：只渲染 + 消毒，不落库（需登录，不在公开路径里） */
     @PostMapping("/preview")
     public Result<String> preview(@RequestBody PreviewCommand command) {
