@@ -92,10 +92,17 @@ public interface ArticleService {
     /** 列表筛选条件 */
     record ArticleQuery(Long categoryId, Long tagId, String keyword, Integer status,
                         /** 按原作者筛选（导入的历史内容才有） */
-                        String author) {
+                        String author,
+                        /** 只看原创（source_author 为空，即本站自己写的） */
+                        Boolean original) {
         /** 不带作者筛选的常用组合 */
         public ArticleQuery(Long categoryId, Long tagId, String keyword, Integer status) {
-            this(categoryId, tagId, keyword, status, null);
+            this(categoryId, tagId, keyword, status, null, null);
+        }
+
+        /** 带作者、不带原创筛选 */
+        public ArticleQuery(Long categoryId, Long tagId, String keyword, Integer status, String author) {
+            this(categoryId, tagId, keyword, status, author, null);
         }
     }
 

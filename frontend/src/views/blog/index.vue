@@ -48,12 +48,14 @@ const categoryId = computed(() => toId(route.query.category))
 const tagId = computed(() => toId(route.query.tag))
 const author = computed(() => firstString(route.query.author))
 const keyword = computed(() => firstString(route.query.q) ?? '')
+/** 只看原创 */
+const originalOnly = computed(() => firstString(route.query.original) === '1')
 
 const activeTagName = computed(() => tags.value.find((tag) => tag.id === tagId.value)?.name)
 const activeCategoryName = computed(
   () => categories.value.find((item) => item.id === categoryId.value)?.name,
 )
-const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.value || keyword.value))
+const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.value || keyword.value || originalOnly.value))
 
 function update(patch: Record<string, string | undefined>) {
   const query: Record<string, string> = {}
@@ -79,6 +81,7 @@ async function fetchPage(page: number) {
     tagId: tagId.value,
     keyword: keyword.value || undefined,
     author: author.value,
+    original: originalOnly.value || undefined,
   })
 }
 
@@ -256,6 +259,9 @@ function clearAll() {
 
       <div v-if="hasFilter" class="mb-2 flex shrink-0 flex-wrap items-center gap-2 text-xs text-zinc-400">
         <span>已筛选</span>
+        <span v-if="originalOnly" class="rounded bg-emerald-50 px-2 py-0.5 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+          原创
+        </span>
         <span v-if="activeCategoryName" class="rounded bg-black/[0.06] px-2 py-0.5 text-zinc-600 dark:bg-white/[0.08] dark:text-zinc-300">
           {{ activeCategoryName }}
         </span>

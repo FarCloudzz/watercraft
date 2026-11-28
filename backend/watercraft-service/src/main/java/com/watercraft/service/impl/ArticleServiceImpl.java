@@ -85,7 +85,8 @@ public class ArticleServiceImpl implements ArticleService {
                 query == null ? null : query.categoryId(),
                 query == null ? null : query.tagId(),
                 query == null ? null : trimToNull(query.keyword()),
-                query == null ? null : trimToNull(query.author()));
+                query == null ? null : trimToNull(query.author()),
+                query == null ? null : query.original());
 
         List<ArticleSummary> list = new ArrayList<>(result.getRecords().size());
         for (BlogArticle article : result.getRecords()) {

@@ -47,6 +47,8 @@ const items = computed<SubNavItem[]>(() => {
   if (tab.value === 'blog') {
     return [
       { label: '全部', to: { path: '/blog' }, exact: '/blog' },
+      // 本站自己写的 4 篇，放在作者前面
+      { label: '原创', to: { path: '/blog', query: { original: '1' } }, exact: '/blog?original=1' },
       ...authors.value.map((name) => ({
         label: name,
         to: { path: '/blog', query: { author: name } },
@@ -57,21 +59,24 @@ const items = computed<SubNavItem[]>(() => {
   if (tab.value === 'wiki') {
     return [
       { label: '周期', to: '/wiki/period', prefix: '/wiki/period' },
-      { label: '词条', to: '/wiki', exact: '/wiki' },
+      { label: 'Caritas 词条', to: '/wiki', exact: '/wiki' },
     ]
   }
   return []
 })
 
-/** 当前项是否高亮：文章区看 query.author，其它看路径 */
+/** 当前项是否高亮：文章区看 query.original / query.author，其它看路径 */
 const activeAuthor = computed(() => {
   const value = route.query.author
   return typeof value === 'string' ? value : ''
 })
 
+const originalOnly = computed(() => route.query.original === '1')
+
 function isActive(item: SubNavItem) {
   if (tab.value === 'blog') {
-    if (item.label === '全部') return !activeAuthor.value
+    if (item.label === '全部') return !activeAuthor.value && !originalOnly.value
+    if (item.label === '原创') return originalOnly.value && !activeAuthor.value
     return activeAuthor.value === item.label
   }
   if (item.exact) return route.path === item.exact

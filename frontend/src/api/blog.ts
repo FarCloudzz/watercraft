@@ -26,6 +26,7 @@ export function getArticles(params: ArticleQueryParams) {
     ...(params.tagId ? { tagId: params.tagId } : {}),
     ...(params.keyword ? { keyword: params.keyword } : {}),
     ...(params.author ? { author: params.author } : {}),
+    ...(params.original ? { original: true } : {}),
     ...(params.status !== undefined && params.status !== null ? { status: params.status } : {}),
   })
 }

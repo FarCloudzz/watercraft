@@ -32,7 +32,7 @@ public class BlogArticleController {
         this.articleService = articleService;
     }
 
-    /** 分页 + 筛选：categoryId / tagId / keyword / status（status 仅登录后有效） */
+    /** 分页 + 筛选：categoryId / tagId / keyword / author / original / status（status 仅登录后有效） */
     @GetMapping
     public Result<PageResult<ArticleService.ArticleSummary>> page(
             PageQuery pageQuery,
@@ -40,10 +40,11 @@ public class BlogArticleController {
             @RequestParam(required = false) Long tagId,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String author,
+            @RequestParam(required = false) Boolean original,
             @RequestParam(required = false) Integer status) {
         boolean anonymous = CurrentUserHolder.nullable() == null;
         return Result.ok(articleService.page(pageQuery,
-                new ArticleService.ArticleQuery(categoryId, tagId, keyword, status, author), anonymous));
+                new ArticleService.ArticleQuery(categoryId, tagId, keyword, status, author, original), anonymous));
     }
 
     /** 目录页统计：总数、作者分布、年份分布（只统计已发布） */

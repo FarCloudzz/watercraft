@@ -38,6 +38,9 @@ public interface BlogArticleMapper extends BaseMapper<BlogArticle> {
             <if test="author != null and author != ''">
                 and a.source_author = #{author}
             </if>
+            <if test="original != null and original">
+                and a.source_author is null
+            </if>
             <if test="keyword != null and keyword != ''">
                 and (a.title ilike '%' || #{keyword} || '%'
                      or coalesce(a.summary, '') ilike '%' || #{keyword} || '%')
@@ -50,7 +53,8 @@ public interface BlogArticleMapper extends BaseMapper<BlogArticle> {
                                           @Param("categoryId") Long categoryId,
                                           @Param("tagId") Long tagId,
                                           @Param("keyword") String keyword,
-                                          @Param("author") String author);
+                                          @Param("author") String author,
+                                          @Param("original") Boolean original);
 
     /** 目录页：按原作者聚合 */
     @Select("""

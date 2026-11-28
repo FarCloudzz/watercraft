@@ -62,6 +62,8 @@ export interface ArticleQueryParams {
   keyword?: string
   /** 按原作者筛选（导入的历史内容才有） */
   author?: string
+  /** 只看原创（本站自己写的，source_author 为空） */
+  original?: boolean
   /** 后台专用：不传则返回全部状态；访客会被后端强制成 1 */
   status?: number
 }
