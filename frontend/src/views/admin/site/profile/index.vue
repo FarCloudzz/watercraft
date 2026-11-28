@@ -3,6 +3,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getProfile, updateProfile } from '@/api/profile'
 import { BizError } from '@/api/http'
+import ImageUploader from '@/components/biz/ImageUploader.vue'
 
 /**
  * 站点资料（关于页的头部信息）。
@@ -100,8 +101,8 @@ onMounted(load)
         <el-input v-model="form.headline" maxlength="100" />
       </div>
       <div class="space-y-1 md:col-span-2">
-        <label class="text-xs text-zinc-500">头像 URL</label>
-        <el-input v-model="form.avatarUrl" placeholder="/me1.jpg" />
+        <label class="text-xs text-zinc-500">头像</label>
+        <ImageUploader v-model="form.avatarUrl" />
       </div>
     </div>
 

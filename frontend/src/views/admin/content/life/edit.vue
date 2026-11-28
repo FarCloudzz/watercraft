@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { createLifeMoment, getLifeMoment, updateLifeMoment } from '@/api/life'
 import { BizError } from '@/api/http'
+import ImageUploader from '@/components/biz/ImageUploader.vue'
 
 /**
  * 生活记录编辑器。
@@ -33,22 +34,6 @@ const form = reactive({
   takenAt: null as string | null,
 })
 
-const imageInput = ref('')
-
-function addImage() {
-  const url = imageInput.value.trim()
-  if (!url) return
-  if (form.images.includes(url)) {
-    ElMessage.warning('这张图已经加过了')
-    return
-  }
-  form.images.push(url)
-  imageInput.value = ''
-}
-
-function removeImage(index: number) {
-  form.images.splice(index, 1)
-}
 
 async function load() {
   if (!editingId.value) return
@@ -148,36 +133,11 @@ onMounted(load)
 
     <div class="rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
       <div class="mb-2 flex items-center gap-2">
-        <label class="text-xs text-zinc-500">图片（填 URL；第一张会被当封面）</label>
+        <label class="text-xs text-zinc-500">图片（第一张会被当封面）</label>
         <span class="text-xs text-zinc-400">{{ form.images.length }} 张</span>
       </div>
 
-      <div class="flex gap-2">
-        <el-input
-          v-model="imageInput"
-          size="small"
-          placeholder="例如 /images/photo1.jpg"
-          @keyup.enter="addImage"
-        />
-        <el-button size="small" @click="addImage">添加</el-button>
-      </div>
-
-      <div v-if="form.images.length" class="mt-3 grid gap-2 sm:grid-cols-3 lg:grid-cols-4">
-        <div
-          v-for="(image, index) in form.images"
-          :key="image"
-          class="group relative overflow-hidden rounded border border-zinc-200 dark:border-zinc-700"
-        >
-          <img :src="image" :alt="`图片 ${index + 1}`" class="h-24 w-full object-cover" />
-          <button
-            type="button"
-            class="absolute right-1 top-1 rounded bg-black/60 px-1.5 py-0.5 text-[11px] text-white opacity-0 transition group-hover:opacity-100"
-            @click="removeImage(index)"
-          >
-            移除
-          </button>
-        </div>
-      </div>
+      <ImageUploader v-model="form.images" multiple :max="12" />
     </div>
   </div>
 </template>

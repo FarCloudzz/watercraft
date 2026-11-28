@@ -63,6 +63,27 @@ export const http = {
 
   del: <T>(url: string, params?: Record<string, unknown>) =>
     request<T>({ url, method: 'delete', params }),
+
+  /**
+   * 上传（multipart）。
+   *
+   * 不能走 `post`：axios 默认那层会把 Content-Type 钉成 application/json，
+   * 表单就发不出去。这里显式置为 undefined，让浏览器自己带上 boundary。
+   * 上传比普通请求慢，超时单独放宽。
+   */
+  upload: <T>(url: string, form: FormData, onProgress?: (percent: number) => void) =>
+    request<T>({
+      url,
+      method: 'post',
+      data: form,
+      headers: { 'Content-Type': undefined as unknown as string },
+      timeout: 120_000,
+      onUploadProgress: (event) => {
+        if (onProgress && event.total) {
+          onProgress(Math.round((event.loaded / event.total) * 100))
+        }
+      },
+    }),
 }
 
 export default http

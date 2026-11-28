@@ -12,6 +12,7 @@ import {
 } from '@/api/blog'
 import { BizError } from '@/api/http'
 import AdminRevisionPanel from '@/components/biz/AdminRevisionPanel.vue'
+import ImageUploader from '@/components/biz/ImageUploader.vue'
 import type { ArticlePayload, BlogCategory, BlogTag } from '@/types/blog'
 
 const route = useRoute()
@@ -37,6 +38,7 @@ const form = reactive({
   title: '',
   slug: '',
   summary: '',
+  coverUrl: '',
   contentMd: '',
   categoryId: undefined as number | undefined,
   tagIds: [] as number[],
@@ -93,6 +95,7 @@ async function load() {
       form.title = detail.title
       form.slug = detail.slug
       form.summary = detail.summary ?? ''
+    form.coverUrl = detail.coverUrl ?? ''
       form.contentMd = detail.contentMd
       form.categoryId = detail.categoryId ?? undefined
       form.tagIds = detail.tags.map((tag) => tag.id)
@@ -118,6 +121,7 @@ function buildPayload(status: number): ArticlePayload {
     title: form.title.trim(),
     slug: form.slug.trim() || undefined,
     summary: form.summary.trim() || null,
+    coverUrl: form.coverUrl.trim() || null,
     contentMd: form.contentMd,
     categoryId: form.categoryId ?? null,
     status,
@@ -294,6 +298,11 @@ load()
       <div class="space-y-1 md:col-span-2">
         <label class="text-xs text-zinc-500">摘要（留空自动从正文提取）</label>
         <el-input v-model="form.summary" placeholder="一两句话概述" maxlength="500" show-word-limit />
+      </div>
+
+      <div class="space-y-1 md:col-span-2">
+        <label class="text-xs text-zinc-500">封面（可空，列表卡片会显示）</label>
+        <ImageUploader v-model="form.coverUrl" />
       </div>
     </div>
 

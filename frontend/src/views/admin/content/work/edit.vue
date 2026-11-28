@@ -5,6 +5,7 @@ import { ElMessage } from 'element-plus'
 import { createWork, getWork, updateWork } from '@/api/work'
 import { previewMarkdown } from '@/api/blog'
 import { BizError } from '@/api/http'
+import ImageUploader from '@/components/biz/ImageUploader.vue'
 
 /**
  * 作品编辑器。
@@ -163,8 +164,8 @@ load()
       </div>
 
       <div class="space-y-1">
-        <label class="text-xs text-zinc-500">封面 URL</label>
-        <el-input v-model="form.coverUrl" placeholder="/images/xxx.jpg" />
+        <label class="text-xs text-zinc-500">封面</label>
+        <ImageUploader v-model="form.coverUrl" hint="可不上传，列表页会显示占位图标" />
       </div>
 
       <div class="space-y-1">
