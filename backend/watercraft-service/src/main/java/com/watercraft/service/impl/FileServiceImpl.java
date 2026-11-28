@@ -1,6 +1,12 @@
 package com.watercraft.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.watercraft.common.exception.BizException;
+import com.watercraft.common.query.PageQuery;
+import com.watercraft.common.result.ErrorCode;
+import com.watercraft.common.result.PageResult;
 import com.watercraft.dao.entity.SysFile;
 import com.watercraft.dao.mapper.SysFileMapper;
 import com.watercraft.service.FileService;
@@ -18,6 +24,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.LocalDate;
 import java.util.HexFormat;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 @Service
@@ -97,6 +105,53 @@ public class FileServiceImpl implements FileService {
         fileMapper.insert(row);
 
         return toResult(row, false);
+    }
+
+    // ------------------------------------------------------------------ 后台
+
+    @Override
+    public PageResult<StoredFileRow> page(PageQuery pageQuery, String keyword) {
+        LambdaQueryWrapper<SysFile> wrapper = new LambdaQueryWrapper<>();
+        if (keyword != null && !keyword.isBlank()) {
+            String value = keyword.trim();
+            wrapper.and(w -> w.like(SysFile::getOriginalName, value).or().like(SysFile::getUrl, value));
+        }
+        wrapper.orderByDesc(SysFile::getId);
+
+        Page<SysFile> page = new Page<>(pageQuery.getPageNum(), pageQuery.getPageSize());
+        IPage<SysFile> result = fileMapper.selectPage(page, wrapper);
+
+        List<StoredFileRow> list = new ArrayList<>(result.getRecords().size());
+        for (SysFile row : result.getRecords()) {
+            list.add(new StoredFileRow(
+                    row.getId(),
+                    row.getUrl(),
+                    row.getOriginalName(),
+                    row.getFileSize() == null ? 0L : row.getFileSize(),
+                    row.getMime(),
+                    row.getUploaderId(),
+                    row.getCreatedAt()
+            ));
+        }
+        return PageResult.of(list, result.getTotal());
+    }
+
+    @Override
+    @Transactional
+    public void delete(Long id) {
+        SysFile row = fileMapper.selectById(id);
+        if (row == null) {
+            throw BizException.of(ErrorCode.NOT_FOUND, "文件不存在");
+        }
+        // 先删库再删盘：库删失败了请求会回滚，文件还在，不会出现"有文件没记录"
+        fileMapper.deleteById(id);
+        Path path = Paths.get(properties.getRoot()).toAbsolutePath().normalize()
+                .resolve(row.getStoredPath()).normalize();
+        try {
+            Files.deleteIfExists(path);
+        } catch (IOException e) {
+            // 磁盘删不掉不该让整个操作失败：记录已经没了，残留文件顶多占点空间
+        }
     }
 
     // ------------------------------------------------------------------ 内部

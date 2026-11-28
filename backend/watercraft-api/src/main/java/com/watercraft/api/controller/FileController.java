@@ -2,9 +2,14 @@ package com.watercraft.api.controller;
 
 import com.watercraft.api.security.CurrentUserHolder;
 import com.watercraft.common.exception.BizException;
+import com.watercraft.common.query.PageQuery;
+import com.watercraft.common.result.PageResult;
 import com.watercraft.common.result.Result;
 import com.watercraft.service.FileService;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -50,5 +55,26 @@ public class FileController {
         } catch (IOException e) {
             throw new BizException(400, "读取上传内容失败：" + e.getMessage());
         }
+    }
+
+    /** 后台文件列表 */
+    @GetMapping
+    @PreAuthorize("hasAuthority('system:file:list')")
+    public Result<PageResult<FileService.StoredFileRow>> page(
+            PageQuery pageQuery,
+            @RequestParam(required = false) String keyword) {
+        return Result.ok(fileService.page(pageQuery, keyword));
+    }
+
+    /**
+     * 删除文件（记录 + 磁盘）。
+     *
+     * <p>不检查引用：删掉之后，引用这张图的地方会裂图。界面里会先提示。
+     */
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('system:file:delete')")
+    public Result<Void> delete(@PathVariable Long id) {
+        fileService.delete(id);
+        return Result.ok();
     }
 }

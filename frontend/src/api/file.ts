@@ -1,4 +1,5 @@
 import http from '@/api/http'
+import type { PageResult } from '@/types/api'
 
 /**
  * 图片上传。
@@ -22,4 +23,28 @@ export function uploadImage(file: File, onProgress?: (percent: number) => void) 
   const form = new FormData()
   form.append('file', file)
   return http.upload<UploadedFile>('/system/files', form, onProgress)
+}
+
+// ---------------------------------------------------------------- 后台文件列表
+
+export interface StoredFile {
+  id: number
+  url: string
+  originalName: string
+  size: number
+  mime: string
+  uploaderId: number | null
+  createdAt: string
+}
+
+export function getFiles(params: { pageNum?: number; pageSize?: number; keyword?: string } = {}) {
+  return http.get<PageResult<StoredFile>>('/system/files', {
+    pageNum: params.pageNum ?? 1,
+    pageSize: params.pageSize ?? 24,
+    ...(params.keyword ? { keyword: params.keyword } : {}),
+  })
+}
+
+export function deleteFile(id: number) {
+  return http.del<void>(`/system/files/${id}`)
 }

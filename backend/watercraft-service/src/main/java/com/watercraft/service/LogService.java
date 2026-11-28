@@ -43,4 +43,26 @@ public interface LogService {
     PageResult<LoginLogRow> pageLogin(PageQuery pageQuery, String username, Boolean success);
 
     PageResult<OperLogRow> pageOper(PageQuery pageQuery, String username, String module);
+
+    /**
+     * 写一条操作日志。
+     *
+     * <p>由 {@code OperLogInterceptor} 在请求结束后调用。用独立事务（REQUIRES_NEW），
+     * 业务事务回滚了这条日志也要留下 —— 失败的写操作正是最需要查的那种。
+     */
+    void record(OperLogEntry entry);
+
+    record OperLogEntry(
+            Long userId,
+            String username,
+            String module,
+            String action,
+            String method,
+            String uri,
+            String params,
+            int costMs,
+            boolean success,
+            String ip
+    ) {
+    }
 }

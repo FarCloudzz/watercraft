@@ -1,8 +1,10 @@
 package com.watercraft.api.handler;
 
+import com.watercraft.api.log.OperLogInterceptor;
 import com.watercraft.common.exception.BizException;
 import com.watercraft.common.result.ErrorCode;
 import com.watercraft.common.result.Result;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,7 +37,9 @@ public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(BizException.class)
-    public ResponseEntity<Result<Void>> handleBiz(BizException e) {
+    public ResponseEntity<Result<Void>> handleBiz(BizException e, HttpServletRequest request) {
+        // 给操作日志留标记：HTTP 仍是 200，但这次操作实际上是失败的
+        request.setAttribute(OperLogInterceptor.ERROR_ATTR, e.getMessage());
         HttpStatus httpStatus = switch (e.getCode()) {
             case 401 -> HttpStatus.UNAUTHORIZED;
             case 403 -> HttpStatus.FORBIDDEN;

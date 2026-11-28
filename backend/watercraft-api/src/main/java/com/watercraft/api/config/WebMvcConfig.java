@@ -1,9 +1,11 @@
 package com.watercraft.api.config;
 
+import com.watercraft.api.log.OperLogInterceptor;
 import com.watercraft.service.storage.StorageProperties;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.util.StringUtils;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -22,11 +24,27 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     private final StorageProperties storage;
     private final String contextPath;
+    private final OperLogInterceptor operLogInterceptor;
 
     public WebMvcConfig(StorageProperties storage,
-                        @Value("${server.servlet.context-path:}") String contextPath) {
+                        @Value("${server.servlet.context-path:}") String contextPath,
+                        OperLogInterceptor operLogInterceptor) {
         this.storage = storage;
         this.contextPath = contextPath;
+        this.operLogInterceptor = operLogInterceptor;
+    }
+
+    /**
+     * 操作日志拦截器。
+     *
+     * <p>排除两类：上传目录（静态资源，不是业务操作）与登录（登录已有专门的登录日志，
+     * 再记一遍只会让操作日志里全是登录记录）。
+     */
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(operLogInterceptor)
+                .addPathPatterns("/**")
+                .excludePathPatterns("/uploads/**", "/auth/login");
     }
 
     @Override

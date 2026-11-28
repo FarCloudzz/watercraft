@@ -11,6 +11,8 @@ import com.watercraft.dao.mapper.SysLoginLogMapper;
 import com.watercraft.dao.mapper.SysOperLogMapper;
 import com.watercraft.service.LogService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
@@ -71,5 +73,22 @@ public class LogServiceImpl implements LogService {
                     Boolean.TRUE.equals(row.getSuccess()), row.getIp(), row.getCreatedAt()));
         }
         return PageResult.of(list, result.getTotal());
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void record(OperLogEntry entry) {
+        SysOperLog row = new SysOperLog();
+        row.setUserId(entry.userId());
+        row.setUsername(entry.username());
+        row.setModule(entry.module());
+        row.setAction(entry.action());
+        row.setMethod(entry.method());
+        row.setUri(entry.uri());
+        row.setParams(entry.params());
+        row.setCostMs(entry.costMs());
+        row.setSuccess(entry.success());
+        row.setIp(entry.ip());
+        operLogMapper.insert(row);
     }
 }

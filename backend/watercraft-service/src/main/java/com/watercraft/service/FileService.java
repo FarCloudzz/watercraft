@@ -1,6 +1,10 @@
 package com.watercraft.service;
 
+import com.watercraft.common.query.PageQuery;
+import com.watercraft.common.result.PageResult;
+
 import java.io.InputStream;
+import java.time.OffsetDateTime;
 
 /**
  * 文件存储。
@@ -37,4 +41,27 @@ public interface FileService {
                        long size,
                        InputStream content,
                        Long uploaderId);
+
+    /** 后台文件列表 */
+    record StoredFileRow(
+            Long id,
+            String url,
+            String originalName,
+            long size,
+            String mime,
+            Long uploaderId,
+            OffsetDateTime createdAt
+    ) {
+    }
+
+    PageResult<StoredFileRow> page(PageQuery pageQuery, String keyword);
+
+    /**
+     * 删除文件（库里记录 + 磁盘文件）。
+     *
+     * <p><b>不检查引用</b>：同一个 URL 可能被文章、词条、生活记录引用着，
+     * 删掉之后那些页面会裂图。这是有意为之 —— 引用关系散在多处长文本里，
+     * 逐条 LIKE 扫描代价太高；删除前由界面明确提示。
+     */
+    void delete(Long id);
 }
