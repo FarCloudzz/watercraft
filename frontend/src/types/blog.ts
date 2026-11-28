@@ -84,6 +84,8 @@ export interface ArticlePayload {
   /** 导入内容才有，手写文章传 null */
   sourceAuthor?: string | null
   sourceUrl?: string | null
+  /** 本次修改说明，写进历史版本 */
+  remark?: string | null
 }
 
 /** 目录页统计 */
@@ -106,4 +108,25 @@ export interface ArticleNeighbors {
   prev: ArticleNeighbor | null
   next: ArticleNeighbor | null
   random: ArticleNeighbor | null
+}
+/** 文章历史版本（不含正文） */
+export interface ArticleRevision {
+  id: number
+  articleId: number
+  version: number
+  title: string
+  remark: string | null
+  editorId: number | null
+  createdAt: string
+}
+
+/** 文章历史版本的正文 */
+export interface ArticleRevisionDetail {
+  articleId: number
+  version: number
+  title: string
+  summary: string | null
+  contentMd: string
+  contentHtml: string
+  createdAt: string
 }

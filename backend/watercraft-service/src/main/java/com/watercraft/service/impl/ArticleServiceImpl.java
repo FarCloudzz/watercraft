@@ -9,7 +9,9 @@ import com.watercraft.common.result.ErrorCode;
 import com.watercraft.common.result.PageResult;
 import com.watercraft.dao.dto.ArticleBriefRow;
 import com.watercraft.dao.entity.BlogArticle;
+import com.watercraft.dao.entity.BlogArticleRevision;
 import com.watercraft.dao.mapper.BlogArticleMapper;
+import com.watercraft.dao.mapper.BlogArticleRevisionMapper;
 import com.watercraft.dao.mapper.BlogArticleTagMapper;
 import com.watercraft.dao.mapper.BlogCategoryMapper;
 import com.watercraft.dao.mapper.BlogTagMapper;
@@ -50,6 +52,7 @@ public class ArticleServiceImpl implements ArticleService {
     private final BlogArticleTagMapper articleTagMapper;
     private final BlogCategoryMapper categoryMapper;
     private final BlogTagMapper tagMapper;
+    private final BlogArticleRevisionMapper revisionMapper;
     private final MarkdownRenderer markdownRenderer;
     private final HtmlSanitizer htmlSanitizer;
 
@@ -57,12 +60,14 @@ public class ArticleServiceImpl implements ArticleService {
                               BlogArticleTagMapper articleTagMapper,
                               BlogCategoryMapper categoryMapper,
                               BlogTagMapper tagMapper,
+                              BlogArticleRevisionMapper revisionMapper,
                               MarkdownRenderer markdownRenderer,
                               HtmlSanitizer htmlSanitizer) {
         this.articleMapper = articleMapper;
         this.articleTagMapper = articleTagMapper;
         this.categoryMapper = categoryMapper;
         this.tagMapper = tagMapper;
+        this.revisionMapper = revisionMapper;
         this.markdownRenderer = markdownRenderer;
         this.htmlSanitizer = htmlSanitizer;
     }
@@ -187,6 +192,7 @@ public class ArticleServiceImpl implements ArticleService {
         }
 
         replaceTags(entity.getId(), command.tagIds());
+        saveRevision(entity, command, entity.getId(), 0);
         return entity.getId();
     }
 
@@ -227,6 +233,15 @@ public class ArticleServiceImpl implements ArticleService {
         }
 
         replaceTags(id, command.tagIds());
+
+        // 标题 / 摘要 / 正文都没动（比如只改了标签或置顶）就不记版本，避免历史被无意义的保存刷满
+        boolean contentChanged = !equalsSafe(patch.getTitle(), existing.getTitle())
+                || !equalsSafe(patch.getSummary(), existing.getSummary())
+                || !equalsSafe(patch.getContentMd(), existing.getContentMd());
+        if (contentChanged) {
+            // 落库后版本号已经是 command.version() + 1
+            saveRevision(patch, command, id, command.version() + 1);
+        }
     }
 
     @Override
@@ -315,6 +330,58 @@ public class ArticleServiceImpl implements ArticleService {
         if (count != null && count > 0) {
             throw BizException.of(ErrorCode.DUPLICATE_SLUG, "该 slug 已被占用：" + slug);
         }
+    }
+
+    /**
+     * 存一份快照。
+     *
+     * <p>版本号由调用方显式给，**不能靠 {@code command.version() != null} 判断新建还是更新**：
+     * 后台新建时前端也会带一个 0，那样会把首版算成 1，第二次保存就撞
+     * {@code (article_id, version)} 唯一索引，连整次更新一起回滚。
+     */
+    private void saveRevision(BlogArticle source, ArticleCommand command, Long articleId, int version) {
+        BlogArticleRevision revision = new BlogArticleRevision();
+        revision.setArticleId(articleId);
+        revision.setVersion(version);
+        revision.setTitle(source.getTitle());
+        revision.setSummary(source.getSummary());
+        revision.setContentMd(nullToEmpty(source.getContentMd()));
+        revision.setContentHtml(nullToEmpty(source.getContentHtml()));
+        revision.setEditorId(command.editorId());
+        revision.setRemark(command.remark());
+        revisionMapper.insert(revision);
+    }
+
+    @Override
+    public List<ArticleRevision> revisions(Long articleId) {
+        List<BlogArticleRevision> rows = revisionMapper.selectList(new LambdaQueryWrapper<BlogArticleRevision>()
+                .eq(BlogArticleRevision::getArticleId, articleId)
+                .orderByDesc(BlogArticleRevision::getVersion)
+                .orderByDesc(BlogArticleRevision::getId));
+        List<ArticleRevision> list = new ArrayList<>(rows.size());
+        for (BlogArticleRevision row : rows) {
+            list.add(new ArticleRevision(row.getId(), row.getArticleId(), row.getVersion(),
+                    row.getTitle(), row.getRemark(), row.getEditorId(), row.getCreatedAt()));
+        }
+        return list;
+    }
+
+    @Override
+    public ArticleRevisionDetail revisionDetail(Long revisionId) {
+        BlogArticleRevision row = revisionMapper.selectById(revisionId);
+        if (row == null) {
+            throw BizException.of(ErrorCode.NOT_FOUND, "历史版本不存在");
+        }
+        return new ArticleRevisionDetail(row.getArticleId(), row.getVersion(), row.getTitle(),
+                row.getSummary(), row.getContentMd(), row.getContentHtml(), row.getCreatedAt());
+    }
+
+    private static boolean equalsSafe(String a, String b) {
+        return a == null ? b == null : a.equals(b);
+    }
+
+    private static String nullToEmpty(String value) {
+        return value == null ? "" : value;
     }
 
     /** 差量太重，这里直接「全删再插」—— 一篇文章的标签通常个位数 */

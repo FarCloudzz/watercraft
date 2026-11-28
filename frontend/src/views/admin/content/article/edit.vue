@@ -11,6 +11,7 @@ import {
   updateArticle,
 } from '@/api/blog'
 import { BizError } from '@/api/http'
+import AdminRevisionPanel from '@/components/biz/AdminRevisionPanel.vue'
 import type { ArticlePayload, BlogCategory, BlogTag } from '@/types/blog'
 
 const route = useRoute()
@@ -29,6 +30,8 @@ const saving = ref(false)
 const categories = ref<BlogCategory[]>([])
 const tags = ref<BlogTag[]>([])
 const dirty = ref(false)
+const showRevisions = ref(false)
+const revisionRefresh = ref(0)
 
 const form = reactive({
   title: '',
@@ -42,6 +45,7 @@ const form = reactive({
   version: 0,
   sourceAuthor: null as string | null,
   sourceUrl: null as string | null,
+  remark: '',
 })
 
 // ---------------------------------------------------------------- 预览
@@ -122,6 +126,7 @@ function buildPayload(status: number): ArticlePayload {
     version: form.version,
     sourceAuthor: form.sourceAuthor,
     sourceUrl: form.sourceUrl,
+    remark: form.remark.trim() || null,
   }
 }
 
@@ -140,6 +145,9 @@ async function save(nextStatus?: number) {
       // 版本号会变，重新拉一次，否则下一次保存会 409
       const detail = await getArticleById(editingId.value)
       form.version = detail.version
+      form.remark = ''
+      revisionRefresh.value += 1
+      dirty.value = false
       ElMessage.success('已保存')
     } else {
       const newId = await createArticle(buildPayload(status))
@@ -177,6 +185,17 @@ watch(
   { deep: true },
 )
 
+/** 从历史版本恢复：只回填编辑器，人确认后再保存（保存才会产生新版本） */
+function onRestore(payload: { title?: string | null; summary?: string | null; contentMd: string; remark: string }) {
+  if (payload.title) form.title = payload.title
+  if (payload.summary !== undefined && payload.summary !== null) form.summary = payload.summary
+  form.contentMd = payload.contentMd
+  form.remark = payload.remark
+  dirty.value = true
+  showRevisions.value = false
+  ElMessage.success('已载入该版本内容，保存后才会生效')
+}
+
 onBeforeRouteLeave(async () => {
   if (!dirty.value) return true
   try {
@@ -208,6 +227,13 @@ load()
       </el-tag>
 
       <div class="ml-auto flex shrink-0 items-center gap-2">
+        <el-input
+          v-model="form.remark"
+          size="small"
+          placeholder="本次修改说明（可空）"
+          maxlength="120"
+          style="width: 190px"
+        />
         <!-- EP 的 .el-select 默认 width:100%，和父级 max-content 会互相牵制，
              所以用内联宽度而不是 Tailwind 类 -->
         <el-select v-model="form.status" size="small" style="width: 104px" class="shrink-0">
@@ -217,6 +243,7 @@ load()
         </el-select>
         <el-checkbox v-model="form.isTop" size="small">置顶</el-checkbox>
 
+        <el-button v-if="isEditing" size="small" @click="showRevisions = true">历史版本</el-button>
         <el-button size="small" :loading="saving" @click="save()">保存</el-button>
         <el-button
           v-if="form.status !== 1"
@@ -299,5 +326,16 @@ load()
         </div>
       </div>
     </div>
+
+    <!-- 历史版本 -->
+    <el-drawer v-model="showRevisions" title="历史版本" size="440px">
+      <AdminRevisionPanel
+        v-if="editingId"
+        kind="article"
+        :target-id="editingId"
+        :refresh-key="revisionRefresh"
+        @restore="onRestore"
+      />
+    </el-drawer>
   </div>
 </template>

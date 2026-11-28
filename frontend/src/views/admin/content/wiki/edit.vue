@@ -5,7 +5,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { createWikiEntry, getWikiEntryById, updateWikiEntry } from '@/api/wiki'
 import { previewMarkdown } from '@/api/blog'
 import { BizError } from '@/api/http'
-import RevisionPanel from './RevisionPanel.vue'
+import AdminRevisionPanel from '@/components/biz/AdminRevisionPanel.vue'
 import type { WikiCategory, WikiPayload } from '@/types/wiki'
 
 /**
@@ -280,9 +280,10 @@ load()
 
     <!-- 历史版本 -->
     <el-drawer v-model="showRevisions" title="历史版本" size="440px">
-      <RevisionPanel
+      <AdminRevisionPanel
         v-if="editingId"
-        :entry-id="editingId"
+        kind="wiki"
+        :target-id="editingId"
         :refresh-key="revisionRefresh"
         @restore="onRestore"
       />

@@ -63,6 +63,30 @@ public interface ArticleService {
     record TagBrief(Long id, String name, String slug) {
     }
 
+    /** 历史版本条目（不含正文） */
+    record ArticleRevision(
+            Long id,
+            Long articleId,
+            Integer version,
+            String title,
+            String remark,
+            Long editorId,
+            OffsetDateTime createdAt
+    ) {
+    }
+
+    /** 某一版的内容 */
+    record ArticleRevisionDetail(
+            Long articleId,
+            Integer version,
+            String title,
+            String summary,
+            String contentMd,
+            String contentHtml,
+            OffsetDateTime createdAt
+    ) {
+    }
+
     /** 新增 / 修改入参；更新时 version 必填 */
     record ArticleCommand(
             String title,
@@ -78,14 +102,18 @@ public interface ArticleService {
             /** 原作者，仅导入内容使用 */
             String sourceAuthor,
             /** 原文链接，仅导入内容使用 */
-            String sourceUrl
+            String sourceUrl,
+            /** 提交说明，写进历史版本 */
+            String remark,
+            /** 本次编辑者，由 Controller 从登录态填，写进历史版本 */
+            Long editorId
     ) {
         /** 不带来源信息的常规创建/更新（后台手写文章走这个） */
         public ArticleCommand(String title, String slug, String summary, String coverUrl,
                               String contentMd, Long categoryId, Integer status, Boolean isTop,
                               List<Long> tagIds, Integer version) {
             this(title, slug, summary, coverUrl, contentMd, categoryId, status, isTop,
-                    tagIds, version, null, null);
+                    tagIds, version, null, null, null, null);
         }
     }
 
@@ -141,6 +169,12 @@ public interface ArticleService {
     PageResult<ArticleSummary> page(PageQuery pageQuery, ArticleQuery query, boolean onlyPublished);
 
     ArticleDetail detailById(Long id);
+
+    /** 某篇文章的历史版本，按版本号倒序 */
+    List<ArticleRevision> revisions(Long articleId);
+
+    /** 某一版的内容 */
+    ArticleRevisionDetail revisionDetail(Long revisionId);
 
     /** 上一篇 / 下一篇 / 随机一篇，只统计已发布 */
     ArticleNeighbors neighborsBySlug(String slug);

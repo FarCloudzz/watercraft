@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 /**
  * 博客文章。
  *
@@ -66,6 +68,39 @@ public class BlogArticleController {
         return Result.ok(articleService.detailBySlug(slug, anonymous));
     }
 
+    /** 历史版本列表（不含正文） */
+    @GetMapping("/{id}/revisions")
+    @PreAuthorize("hasAuthority('content:article:list')")
+    public Result<List<ArticleService.ArticleRevision>> revisions(@PathVariable Long id) {
+        return Result.ok(articleService.revisions(id));
+    }
+
+    /** 某一版的内容 */
+    @GetMapping("/revisions/{id}")
+    @PreAuthorize("hasAuthority('content:article:list')")
+    public Result<ArticleService.ArticleRevisionDetail> revisionDetail(@PathVariable Long id) {
+        return Result.ok(articleService.revisionDetail(id));
+    }
+
+    /** 编辑者由登录态决定，不信任请求体里的值 */
+    private ArticleService.ArticleCommand withEditor(ArticleService.ArticleCommand command) {
+        return new ArticleService.ArticleCommand(
+                command.title(),
+                command.slug(),
+                command.summary(),
+                command.coverUrl(),
+                command.contentMd(),
+                command.categoryId(),
+                command.status(),
+                command.isTop(),
+                command.tagIds(),
+                command.version(),
+                command.sourceAuthor(),
+                command.sourceUrl(),
+                command.remark(),
+                CurrentUserHolder.require().userId());
+    }
+
     /** 阅读页底部：上一篇 / 下一篇 / 随机一篇（匿名可读，只返回已发布） */
     @GetMapping("/slug/{slug}/neighbors")
     public Result<ArticleService.ArticleNeighbors> neighbors(@PathVariable String slug) {
@@ -84,14 +119,14 @@ public class BlogArticleController {
     @PostMapping
     @PreAuthorize("hasAuthority('content:article:create')")
     public Result<Long> create(@RequestBody ArticleService.ArticleCommand command) {
-        return Result.ok(articleService.create(command));
+        return Result.ok(articleService.create(withEditor(command)));
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('content:article:update')")
     public Result<Void> update(@PathVariable Long id,
                                @RequestBody ArticleService.ArticleCommand command) {
-        articleService.update(id, command);
+        articleService.update(id, withEditor(command));
         return Result.ok();
     }
 

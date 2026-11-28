@@ -3,6 +3,8 @@ import type { PageResult } from '@/types/api'
 import type {
   ArticleDetail,
   ArticleNeighbors,
+  ArticleRevision,
+  ArticleRevisionDetail,
   ArticlePayload,
   ArticleQueryParams,
   ArticleSummary,
@@ -50,6 +52,16 @@ export function publishArticle(id: number) {
 
 export function deleteArticle(id: number) {
   return http.del<void>(`/blog/articles/${id}`)
+}
+
+/** 文章历史版本列表（不含正文） */
+export function getArticleRevisions(articleId: number) {
+  return http.get<ArticleRevision[]>(`/blog/articles/${articleId}/revisions`)
+}
+
+/** 某一版的内容 */
+export function getArticleRevision(revisionId: number) {
+  return http.get<ArticleRevisionDetail>(`/blog/articles/revisions/${revisionId}`)
 }
 
 /** 上一篇 / 下一篇 / 随机一篇（匿名可读，只返回已发布） */
