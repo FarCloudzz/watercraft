@@ -283,7 +283,7 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
             </button>
           </nav>
 
-          <p class="mt-2 shrink-0 text-center text-xs text-zinc-400">共 {{ total }} 篇文章</p>
+
         </div>
 
         <!-- ============ 侧栏 ============ -->
