@@ -72,7 +72,7 @@ const isActive = (item: NavItem) => activeName.value === item.name
 
       <!-- 悬停提示：触摸设备没有 hover，直接不渲染 -->
       <span
-        class="pointer-events-none absolute -bottom-7 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-zinc-900/90 px-2 py-0.5 text-[11px] font-medium text-white opacity-0 shadow-sm transition-opacity duration-150 group-hover:opacity-100 sm:block"
+        class="pointer-events-none absolute -top-7 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-zinc-900/90 px-2 py-0.5 text-[11px] font-medium text-white opacity-0 shadow-sm transition-opacity duration-150 group-hover:opacity-100 sm:block"
       >
         {{ item.label }}
       </span>
@@ -96,7 +96,7 @@ const isActive = (item: NavItem) => activeName.value === item.name
       <component :is="adminItem.icon" class="size-[18px]" />
 
       <span
-        class="pointer-events-none absolute -bottom-7 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-zinc-900/90 px-2 py-0.5 text-[11px] font-medium text-white opacity-0 shadow-sm transition-opacity duration-150 group-hover:opacity-100 sm:block"
+        class="pointer-events-none absolute -top-7 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-zinc-900/90 px-2 py-0.5 text-[11px] font-medium text-white opacity-0 shadow-sm transition-opacity duration-150 group-hover:opacity-100 sm:block"
       >
         {{ adminItem.label }}
       </span>

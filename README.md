@@ -5,7 +5,7 @@
 `watercraft` 由旧的 [`mySystem_PC/waterWiki`](../mySystem_PC/waterWiki) 重构而来：
 
 - **视觉语言保留** —— Aurora 渐变背景、3D 倾斜卡片、Canvas 粒子图、Babylon 模型、Inspira UI 风格组件。
-  Dock 已从「磁吸放大」改为固定尺寸图标栏（放大效果在桌面端干扰阅读、在触摸屏上会卡住）。
+  Dock 已从「磁吸放大」改为固定尺寸图标栏，并移到屏幕底部（移动端拇指可达）。
 - **工程结构整体重写** —— 单文件巨石页拆分，组件分为「设计系统 / 业务 / 布局 / 页面」四层；接口层、路由层、状态层全部重做。
 - **补齐后端** —— JDK 21 + Spring Boot 3.5 + PostgreSQL 19，含 RBAC 后台与内容管理。
 
