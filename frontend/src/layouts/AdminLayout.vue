@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { ArrowDown, Expand, Fold } from '@element-plus/icons-vue'
+import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import { useAuthStore } from '@/stores/auth'
 import { useMenuStore } from '@/stores/menu'
 import { clearDynamicRoutes } from '@/router/dynamic'
+import EpIcon from '@/components/biz/EpIcon.vue'
 import type { MenuNode } from '@/types/models'
 
 const route = useRoute()
@@ -18,6 +21,8 @@ const sections = computed(() => menu.tree)
 
 const pageTitle = computed(() => (route.meta.title as string | undefined) ?? '')
 
+const collapseIcon = computed(() => (collapsed.value ? Expand : Fold))
+
 function isActive(node: MenuNode) {
   return route.path === node.path
 }
@@ -30,79 +35,84 @@ async function handleLogout() {
 </script>
 
 <template>
-  <div class="flex min-h-screen bg-zinc-50 dark:bg-zinc-950">
-    <!-- 侧边栏 -->
-    <aside
-      class="flex shrink-0 flex-col border-r border-zinc-200 bg-white transition-[width] duration-200 dark:border-zinc-800 dark:bg-zinc-900"
-      :class="collapsed ? 'w-16' : 'w-56'"
-    >
-      <div class="flex h-14 items-center justify-between border-b border-zinc-200 px-4 dark:border-zinc-800">
-        <span v-if="!collapsed" class="text-base font-semibold tracking-tight">watercraft</span>
-        <el-button text circle size="small" @click="collapsed = !collapsed">
-          <el-icon><component :is="collapsed ? 'Expand' : 'Fold'" /></el-icon>
-        </el-button>
-      </div>
-
-      <nav class="flex-1 overflow-y-auto px-2 py-3">
-        <template v-for="section in sections" :key="section.id">
-          <!-- 目录：显示分组标题 -->
-          <div
-            v-if="section.children?.length"
-            class="mb-1 mt-3 px-2 text-xs font-medium uppercase tracking-wider text-zinc-400 first:mt-0"
-          >
-            <span v-if="!collapsed">{{ section.name }}</span>
-            <span v-else class="block h-px bg-zinc-200 dark:bg-zinc-800" />
-          </div>
-
-          <!-- 叶子节点 -->
-          <RouterLink
-            v-for="item in section.children?.length ? section.children : [section]"
-            :key="item.id"
-            :to="item.path"
-            :title="collapsed ? item.name : undefined"
-            class="mb-0.5 flex items-center gap-2 rounded-md px-2 py-2 text-sm transition-colors"
-            :class="[
-              isActive(item)
-                ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
-                : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800',
-              collapsed ? 'justify-center' : '',
-            ]"
-          >
-            <el-icon v-if="item.icon" :size="16">
-              <component :is="item.icon" />
-            </el-icon>
-            <span v-if="!collapsed" class="truncate">{{ item.name }}</span>
-          </RouterLink>
-        </template>
-      </nav>
-    </aside>
-
-    <!-- 主区域 -->
-    <div class="flex min-w-0 flex-1 flex-col">
-      <header
-        class="flex h-14 shrink-0 items-center justify-between border-b border-zinc-200 bg-white px-5 dark:border-zinc-800 dark:bg-zinc-900"
+  <!-- 后台才需要 Element Plus 的中文文案（表格空态、分页等） -->
+  <el-config-provider :locale="zhCn">
+    <div class="flex min-h-screen bg-zinc-50 dark:bg-zinc-950">
+      <!-- 侧边栏 -->
+      <aside
+        class="flex shrink-0 flex-col border-r border-zinc-200 bg-white transition-[width] duration-200 dark:border-zinc-800 dark:bg-zinc-900"
+        :class="collapsed ? 'w-16' : 'w-56'"
       >
-        <h1 class="text-sm font-medium">{{ pageTitle }}</h1>
+        <div
+          class="flex h-14 items-center justify-between border-b border-zinc-200 px-4 dark:border-zinc-800"
+        >
+          <span v-if="!collapsed" class="text-base font-semibold tracking-tight">watercraft</span>
+          <el-button text circle size="small" @click="collapsed = !collapsed">
+            <component :is="collapseIcon" class="size-[15px]" />
+          </el-button>
+        </div>
 
-        <el-dropdown trigger="click" @command="handleLogout">
-          <span class="flex cursor-pointer items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300">
-            <el-avatar :size="26" :src="auth.user?.avatarUrl ?? undefined">
-              {{ auth.displayName.slice(0, 1) }}
-            </el-avatar>
-            <span class="hidden sm:inline">{{ auth.displayName }}</span>
-            <el-icon><ArrowDown /></el-icon>
-          </span>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item command="logout">退出登录</el-dropdown-item>
-            </el-dropdown-menu>
+        <nav class="flex-1 overflow-y-auto px-2 py-3">
+          <template v-for="section in sections" :key="section.id">
+            <!-- 目录：显示分组标题 -->
+            <div
+              v-if="section.children?.length"
+              class="mb-1 mt-3 px-2 text-xs font-medium uppercase tracking-wider text-zinc-400 first:mt-0"
+            >
+              <span v-if="!collapsed">{{ section.name }}</span>
+              <span v-else class="block h-px bg-zinc-200 dark:bg-zinc-800" />
+            </div>
+
+            <!-- 叶子节点 -->
+            <RouterLink
+              v-for="item in section.children?.length ? section.children : [section]"
+              :key="item.id"
+              :to="item.path"
+              :title="collapsed ? item.name : undefined"
+              class="mb-0.5 flex items-center gap-2 rounded-md px-2 py-2 text-sm transition-colors"
+              :class="[
+                isActive(item)
+                  ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                  : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800',
+                collapsed ? 'justify-center' : '',
+              ]"
+            >
+              <EpIcon v-if="item.icon" :name="item.icon" :size="16" />
+              <span v-if="!collapsed" class="truncate">{{ item.name }}</span>
+            </RouterLink>
           </template>
-        </el-dropdown>
-      </header>
+        </nav>
+      </aside>
 
-      <main class="flex-1 overflow-y-auto p-5">
-        <RouterView />
-      </main>
+      <!-- 主区域 -->
+      <div class="flex min-w-0 flex-1 flex-col">
+        <header
+          class="flex h-14 shrink-0 items-center justify-between border-b border-zinc-200 bg-white px-5 dark:border-zinc-800 dark:bg-zinc-900"
+        >
+          <h1 class="text-sm font-medium">{{ pageTitle }}</h1>
+
+          <el-dropdown trigger="click" @command="handleLogout">
+            <span
+              class="flex cursor-pointer items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300"
+            >
+              <el-avatar :size="26" :src="auth.user?.avatarUrl ?? undefined">
+                {{ auth.displayName.slice(0, 1) }}
+              </el-avatar>
+              <span class="hidden sm:inline">{{ auth.displayName }}</span>
+              <ArrowDown class="size-[13px]" />
+            </span>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="logout">退出登录</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-5">
+          <RouterView />
+        </main>
+      </div>
     </div>
-  </div>
+  </el-config-provider>
 </template>

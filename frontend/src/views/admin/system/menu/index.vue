@@ -5,6 +5,7 @@ import { BizError } from '@/api/http'
 import { deleteMenu, getMenuTree } from '@/api/menu'
 import { getDict } from '@/api/dict'
 import MenuFormDialog from '@/components/biz/MenuFormDialog.vue'
+import EpIcon from '@/components/biz/EpIcon.vue'
 import type { DictItem, MenuEditable, MenuNode, MenuRow } from '@/types/models'
 
 const tree = ref<MenuNode[]>([])
@@ -143,7 +144,7 @@ onMounted(async () => {
       <el-table-column label="名称" min-width="180">
         <template #default="{ row }">
           <span class="flex items-center gap-1.5">
-            <el-icon v-if="row.icon"><component :is="row.icon" /></el-icon>
+            <EpIcon v-if="row.icon" :name="row.icon" :size="14" />
             <span>{{ row.name }}</span>
           </span>
         </template>

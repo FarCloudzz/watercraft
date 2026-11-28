@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { Motion } from 'motion-v'
 import AuroraBackground from '@/components/ui/AuroraBackground/AuroraBackground.vue'
+import { responsiveImage, type ResponsiveImage } from '@/utils/image'
 
 interface Project {
   title: string
   summary: string
-  cover: string
+  cover: ResponsiveImage
   tags: string[]
   status: '进行中' | '已归档'
   repo?: string
@@ -20,7 +21,7 @@ const projects: Project[] = [
     title: 'watercraft',
     summary:
       '正在重构的个人站点：博客 + 知识库 + 作品集 + 后台管理。前后端分离，从零重写。',
-    cover: '/images/data2.jpg',
+    cover: responsiveImage('data2'),
     tags: ['Vue 3', 'TypeScript', 'Spring Boot', 'PostgreSQL', 'MyBatis-Plus'],
     status: '进行中',
     repo: 'https://github.com/FarCloudzz/watercraft',
@@ -29,7 +30,7 @@ const projects: Project[] = [
     title: 'waterWiki（上一代）',
     summary:
       'watercraft 的前身：一个 Vue 3 单页 demo，视觉语言（极光背景、磁吸 Dock、3D 卡片）都是从它继承下来的。',
-    cover: '/images/art2.jpg',
+    cover: responsiveImage('art2'),
     tags: ['Vue 3', 'Vite', 'Element Plus', 'Tailwind'],
     status: '已归档',
   },
@@ -47,9 +48,7 @@ const projects: Project[] = [
     >
       <header class="mb-10 text-center">
         <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">个人作品</h1>
-        <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-          写过的、正在写的
-        </p>
+        <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">写过的、正在写的</p>
       </header>
 
       <div class="grid gap-6 sm:grid-cols-2">
@@ -60,9 +59,12 @@ const projects: Project[] = [
         >
           <div class="aspect-video overflow-hidden">
             <img
-              :src="project.cover"
+              :src="project.cover.src"
+              :srcset="project.cover.srcset"
+              sizes="(min-width: 640px) 45vw, 90vw"
               :alt="project.title"
               loading="lazy"
+              decoding="async"
               class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
           </div>
@@ -109,9 +111,7 @@ const projects: Project[] = [
         </article>
       </div>
 
-      <p class="mt-10 text-center text-xs text-zinc-400 dark:text-zinc-500">
-        更多作品整理中
-      </p>
+      <p class="mt-10 text-center text-xs text-zinc-400 dark:text-zinc-500">更多作品整理中</p>
     </Motion>
   </AuroraBackground>
 </template>

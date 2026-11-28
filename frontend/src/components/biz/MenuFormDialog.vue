@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
+import EpIcon from '@/components/biz/EpIcon.vue'
 import { BizError } from '@/api/http'
 import { createMenu, updateMenu } from '@/api/menu'
 import type { DictItem, MenuCommand, MenuEditable } from '@/types/models'
@@ -159,7 +160,7 @@ async function submit() {
               :value="icon.value"
             >
               <span class="flex items-center gap-2">
-                <el-icon><component :is="icon.value" /></el-icon>
+                <EpIcon :name="icon.value" :size="14" />
                 <span>{{ icon.value }}</span>
               </span>
             </el-option>

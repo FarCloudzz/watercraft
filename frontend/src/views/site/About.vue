@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import { Motion } from 'motion-v'
+import { ArrowRight, FolderOpened, Link, Message } from '@element-plus/icons-vue'
+import type { Component } from 'vue'
 import AuroraBackground from '@/components/ui/AuroraBackground/AuroraBackground.vue'
 import ExpandableGallery from '@/components/ui/ExpandableGallery/ExpandableGallery.vue'
 import TracingBeam from '@/components/ui/TracingBeam/TracingBeam.vue'
 
-/** 图集：想换照片就改这里 */
-const images = ['/images/me1.jpg', '/images/me2.jpg', '/images/me3.jpg']
+/**
+ * 图集：想换照片就改这里。
+ * 用的是 `pnpm images` 生成的 960w WebP（展开时那张会被撑到 ~600px 宽）。
+ */
+const images = ['/images/me1-960.webp', '/images/me2-960.webp', '/images/me3-960.webp']
 
 /**
  * 简历时间线。
@@ -55,25 +60,35 @@ const timeline = [
   },
 ]
 
-/** 联系方式：想改就直接改这里 */
-const contacts = [
+/**
+ * 联系方式：想改就直接改这里。
+ * icon 直接用 EP 图标组件（按需 import，不注册全局）。
+ */
+interface Contact {
+  label: string
+  value: string
+  href: string
+  icon: Component
+}
+
+const contacts: Contact[] = [
   {
     label: 'GitHub',
     value: 'FarCloudzz',
     href: 'https://github.com/FarCloudzz',
-    icon: 'Link',
+    icon: Link,
   },
   {
     label: '邮箱',
     value: '15896677856@163.com',
     href: 'mailto:15896677856@163.com',
-    icon: 'Message',
+    icon: Message,
   },
   {
     label: '本站源码',
     value: 'FarCloudzz/watercraft',
     href: 'https://github.com/FarCloudzz/watercraft',
-    icon: 'FolderOpened',
+    icon: FolderOpened,
   },
 ]
 </script>
@@ -166,21 +181,19 @@ const contacts = [
             rel="noreferrer noopener"
             class="group flex items-center gap-3 rounded-xl border border-black/[0.06] bg-white/60 px-3.5 py-3 transition hover:border-black/20 hover:bg-white dark:border-white/[0.08] dark:bg-white/[0.04] dark:hover:border-white/25 dark:hover:bg-white/[0.08]"
           >
-            <el-icon
-              :size="18"
-              class="shrink-0 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-white"
-            >
-              <component :is="contact.icon" />
-            </el-icon>
+            <component
+              :is="contact.icon"
+              class="size-[18px] shrink-0 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-white"
+            />
             <span class="min-w-0 flex-1">
               <span class="block text-[11px] text-zinc-400">{{ contact.label }}</span>
               <span class="block truncate text-sm text-zinc-700 dark:text-zinc-200">
                 {{ contact.value }}
               </span>
             </span>
-            <el-icon :size="12" class="shrink-0 text-zinc-300 group-hover:text-zinc-500">
-              <ArrowRight />
-            </el-icon>
+            <ArrowRight
+              class="size-3 shrink-0 text-zinc-300 group-hover:text-zinc-500"
+            />
           </a>
         </div>
       </section>

@@ -43,8 +43,11 @@ yarn-error.log*
 pnpm-debug.log*
 .pnpm-store/
 
-# 自动生成的类型声明（由 unplugin-* 重新生成，不进版本库）
+# 自动生成的类型声明
+# components.d.ts 要进版本库：`vue-tsc --noEmit` 在 vite build 之前跑，
+# 全新克隆时若没有它，模板里的 el-xxx 会报「找不到组件」的类型错误。
 components.d.ts
+!frontend/src/components.d.ts
 auto-imports.d.ts
 *.tsbuildinfo
 
