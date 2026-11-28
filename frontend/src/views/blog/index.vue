@@ -149,15 +149,15 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
 
 <template>
   <!-- 阅读页不用极光背景：大面积流动的渐变动画在长时间阅读时很伤眼 -->
-  <div class="lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-hidden">
-    <div class="mx-auto flex w-full max-w-6xl flex-col px-3 pb-24 pt-6 sm:px-4 sm:pt-10 lg:h-full lg:min-h-0 lg:pb-4">
+  <div class="flex h-full min-h-0 flex-col overflow-hidden">
+    <div class="mx-auto flex h-full w-full max-w-6xl flex-col px-2 pb-2 pt-2 sm:px-4 sm:pt-6 lg:pb-4">
       <!-- 标题栏不显示；留一个只有读屏软件能看到的 h1，别让页面没有主标题 -->
       <h1 class="sr-only">文章</h1>
 
       <!-- 桌面：正文在左、筛选在右；移动：筛选在上、正文在下 -->
-      <div class="grid gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_250px]">
+      <div class="flex min-h-0 flex-1 gap-3 lg:gap-6">
         <!-- ============ 正文列 ============ -->
-        <div class="order-2 flex min-w-0 flex-col lg:order-1 lg:min-h-0">
+        <div class="flex min-w-0 flex-1 flex-col">
           <form class="mb-4 flex shrink-0 items-center gap-2" @submit.prevent="submitSearch">
             <input
               v-model="searchInput"
@@ -193,7 +193,7 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
           </div>
 
           <!-- 唯一滚动的区域：搜索框与分页因此始终停在原位 -->
-          <div class="lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-2">
+          <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-0.5 sm:pr-2">
             <div v-if="loading" class="py-16 text-center text-sm text-zinc-400">加载中…</div>
 
           <div v-else-if="errorMessage" class="py-16 text-center">
@@ -214,7 +214,7 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
             </button>
           </div>
 
-            <div v-else class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-6">
+            <div v-else class="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
               <ArticleCard
                 v-for="(article, index) in articles"
                 :key="article.id"
@@ -227,12 +227,12 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
           <!-- 分页：卡片高度固定后，这里的位置也就是固定的 -->
           <nav
             v-if="totalPages > 1"
-            class="mt-4 flex shrink-0 flex-wrap items-center justify-center gap-2 text-sm"
+            class="mt-2 flex shrink-0 flex-nowrap items-center justify-center gap-1.5 text-xs sm:mt-4 sm:gap-2 sm:text-sm"
             aria-label="分页"
           >
             <button
               type="button"
-              class="rounded-lg bg-black/[0.05] px-3 py-1.5 transition hover:bg-black/10 disabled:opacity-40 dark:bg-white/[0.08] dark:hover:bg-white/[0.14]"
+              class="rounded-lg bg-black/[0.05] px-2 py-1.5 transition hover:bg-black/10 disabled:opacity-40 sm:px-3 dark:bg-white/[0.08] dark:hover:bg-white/[0.14]"
               :disabled="pageNum === 1"
               @click="goPage(1)"
             >
@@ -240,7 +240,7 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
             </button>
             <button
               type="button"
-              class="rounded-lg bg-black/[0.05] px-3 py-1.5 transition hover:bg-black/10 disabled:opacity-40 dark:bg-white/[0.08] dark:hover:bg-white/[0.14]"
+              class="rounded-lg bg-black/[0.05] px-2 py-1.5 transition hover:bg-black/10 disabled:opacity-40 sm:px-3 dark:bg-white/[0.08] dark:hover:bg-white/[0.14]"
               :disabled="pageNum === 1"
               @click="goPage(pageNum - 1)"
             >
@@ -267,7 +267,7 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
 
             <button
               type="button"
-              class="rounded-lg bg-black/[0.05] px-3 py-1.5 transition hover:bg-black/10 disabled:opacity-40 dark:bg-white/[0.08] dark:hover:bg-white/[0.14]"
+              class="rounded-lg bg-black/[0.05] px-2 py-1.5 transition hover:bg-black/10 disabled:opacity-40 sm:px-3 dark:bg-white/[0.08] dark:hover:bg-white/[0.14]"
               :disabled="pageNum === totalPages"
               @click="goPage(pageNum + 1)"
             >
@@ -275,7 +275,7 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
             </button>
             <button
               type="button"
-              class="rounded-lg bg-black/[0.05] px-3 py-1.5 transition hover:bg-black/10 disabled:opacity-40 dark:bg-white/[0.08] dark:hover:bg-white/[0.14]"
+              class="rounded-lg bg-black/[0.05] px-2 py-1.5 transition hover:bg-black/10 disabled:opacity-40 sm:px-3 dark:bg-white/[0.08] dark:hover:bg-white/[0.14]"
               :disabled="pageNum === totalPages"
               @click="goPage(totalPages)"
             >
@@ -291,7 +291,7 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
           min-w-0 不能省：grid 子项默认 min-width:auto，标签那一行（20 个 chip 横排）
           会把整列撑到 900px 宽，导致整页横向滚动。
         -->
-        <aside class="order-1 min-w-0 space-y-3 lg:order-2 lg:min-h-0 lg:overflow-y-auto lg:pr-1 lg:space-y-5">
+        <aside class="hidden min-w-0 shrink-0 space-y-3 lg:block lg:w-[250px] lg:overflow-y-auto lg:pr-1 lg:space-y-5">
           <section
             class="hidden rounded-2xl border border-black/[0.06] bg-white p-3 dark:border-white/10 dark:bg-zinc-900 lg:block lg:p-4"
           >

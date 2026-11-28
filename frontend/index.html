@@ -2,7 +2,14 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      移动端禁止双指缩放与双击放大：
+      user-scalable=no / maximum-scale=1 负责 Android，touch-action 负责 iOS（见 base.css）。
+    -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
     <meta name="description" content="清水（Water）的个人站点 —— 博客 · 知识库 · 作品集" />
     <meta name="color-scheme" content="light dark" />
     <title>watercraft</title>

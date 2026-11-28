@@ -6,6 +6,13 @@ body,
   height: 100%;
 }
 
+html {
+  /* 关掉 iOS 的字体自动放大 */
+  -webkit-text-size-adjust: 100%;
+  /* 关掉双击缩放（配合 index.html 的 viewport 设置） */
+  touch-action: pan-y;
+}
+
 body {
   margin: 0;
   font-family:
@@ -17,6 +24,13 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* 下拉时不要触发浏览器的「下拉刷新」，页面交给内部滚动容器 */
+  overscroll-behavior-y: none;
+}
+
+/* 页面不整体滚动（滚动交给布局里的内容容器），下拉刷新因此不会带着 header 一起动 */
+body {
+  overflow: hidden;
 }
 
 /* 细滚动条 */
