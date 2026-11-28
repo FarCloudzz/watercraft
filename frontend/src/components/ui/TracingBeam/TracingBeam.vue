@@ -8,12 +8,17 @@
       桌面端原本是 -left-12(48px)，但使用处的卡片只有 p-8(32px) 内边距，
       线会被推到卡片左边框上；改成 -left-8(32px)，线落在卡片内部 ~17px 处。
     -->
-    <div class="absolute -left-4 top-3 md:-left-8">
+    <!--
+      top-0 而不是 top-3：圆点若是占位的流内元素，SVG 会被顶下去 28px，
+      线尾就会落到内容底部之下 —— 而绝对定位不参与滚动高度，滚到底那一段永远看不到。
+      所以圆点改成绝对定位，SVG 从容器顶端开始，线长 = 内容高度。
+    -->
+    <div class="absolute -left-4 top-0">
       <div
         :style="{
           boxShadow: scrollYProgress > 0 ? 'none' : 'rgba(0, 0, 0, 0.24) 0px 3px 8px',
         }"
-        class="border-netural-200 ml-[27px] flex size-4 items-center justify-center rounded-full border shadow-sm"
+        class="absolute -top-2 left-[27px] flex size-4 items-center justify-center rounded-full border border-neutral-200 shadow-sm"
       >
         <Motion
           :animate="{
@@ -34,7 +39,7 @@
           :d="`M 1 0V -36 l 18 24 V ${svgHeight * 0.8} l -18 24V ${svgHeight}`"
           fill="none"
           stroke="#9091A0"
-          stroke-opacity="0.16"
+          stroke-opacity="0.26"
         ></path>
         <path
           :d="`M 1 0V -36 l 18 24 V ${svgHeight * 0.8} l -18 24V ${svgHeight}`"
@@ -64,7 +69,7 @@
             <stop
               offset="1"
               stop-color="#AE48FF"
-              stop-opacity="0"
+              stop-opacity="0.45"
             ></stop>
           </linearGradient>
         </defs>
