@@ -25,12 +25,17 @@ interface SubNavItem {
 
 const route = useRoute()
 
+/** 作者筛选里只放「写得够多」的，少于这个篇数的不进副导航 */
+const MIN_ARTICLES = 6
+
 const authors = ref<string[]>([])
 
 onMounted(async () => {
   try {
     const stats = await getBlogStats()
-    authors.value = stats.authors.map((item) => item.name)
+    authors.value = stats.authors
+      .filter((item) => item.count >= MIN_ARTICLES)
+      .map((item) => item.name)
   } catch {
     // 作者列表加载失败就先不显示
   }
@@ -99,11 +104,11 @@ const visible = computed(() => items.value.length > 0)
           :key="item.label"
           :to="item.to"
           :aria-current="isActive(item) ? 'page' : undefined"
-          class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs transition-colors"
+          class="whitespace-nowrap px-2.5 py-1 text-[13px] transition-colors"
           :class="
             isActive(item)
-              ? 'bg-black/[0.06] font-medium text-zinc-900 dark:bg-white/10 dark:text-white'
-              : 'text-zinc-500 hover:bg-black/[0.03] hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-zinc-100'
+              ? 'font-medium text-sky-600 dark:text-sky-400'
+              : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
           "
         >
           {{ item.label }}
