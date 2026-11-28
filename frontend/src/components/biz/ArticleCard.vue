@@ -44,7 +44,7 @@ defineProps<{
 
       <!-- 标题固定两行、摘要固定两行 —— 卡片高度恒定，每页高度一致，分页器不会跳 -->
       <h2
-        class="line-clamp-2 shrink-0 text-sm font-semibold leading-snug tracking-tight transition-colors group-hover:text-sky-600 lg:text-lg dark:group-hover:text-sky-400"
+        class="line-clamp-2 shrink-0 text-sm font-semibold leading-snug tracking-tight transition-colors group-hover:text-sky-600 lg:text-base dark:group-hover:text-sky-400"
       >
         {{ article.title }}
       </h2>
@@ -64,10 +64,6 @@ defineProps<{
 
       <div class="flex shrink-0 items-center gap-1.5 pt-2 text-[10px] text-zinc-400 lg:gap-2 lg:pt-3 lg:text-xs">
         <span class="truncate">{{ article.viewCount }} 阅读</span>
-        <span aria-hidden="true">·</span>
-        <span class="truncate transition-colors group-hover:text-zinc-600 dark:group-hover:text-zinc-300">
-          阅读全文 →
-        </span>
       </div>
     </div>
   </RouterLink>

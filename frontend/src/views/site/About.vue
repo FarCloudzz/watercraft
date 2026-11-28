@@ -99,7 +99,7 @@ const contacts: Contact[] = [
       :initial="{ opacity: 0, y: 40, filter: 'blur(10px)' }"
       :while-in-view="{ opacity: 1, y: 0, filter: 'blur(0px)' }"
       :transition="{ delay: 0.2, duration: 0.8, ease: 'easeInOut' }"
-      class="mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 px-4 pb-20 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-6"
+      class="mx-auto grid w-full max-w-[1352px] grid-cols-1 gap-8 px-4 pb-20 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-6"
     >
       <!-- 图集（移动端第一块，桌面端左上） -->
       <div class="lg:col-start-1 lg:row-start-1">

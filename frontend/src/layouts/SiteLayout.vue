@@ -15,6 +15,14 @@ const route = useRoute()
 const isSplash = computed(() => !!route.meta.hideHeader && !!route.meta.hideFooter)
 const showHeader = computed(() => !route.meta.hideHeader)
 const showFooter = computed(() => !route.meta.hideFooter)
+
+/**
+ * 除文章阅读页（完整正文）外，禁止拖拽链接/图片打开新标签页。
+ * 选中复制由 CSS 控制（见外层 select-none 与详情页 select-text）。
+ */
+function onDragStart(event: DragEvent) {
+  if (route.name !== 'blogDetail') event.preventDefault()
+}
 </script>
 
 <template>
@@ -22,9 +30,9 @@ const showFooter = computed(() => !route.meta.hideFooter)
     <RouterView />
   </div>
 
-  <div v-else class="h-svh bg-zinc-100 dark:bg-zinc-900 sm:pl-4 sm:pr-4 lg:pl-6 lg:pr-6">
+  <div v-else class="h-svh select-none bg-zinc-100 dark:bg-zinc-900 sm:pl-4 sm:pr-4 lg:pl-6 lg:pr-6" @dragstart="onDragStart">
     <div
-      class="mx-auto flex h-full w-full max-w-6xl flex-col bg-white sm:rounded-2xl sm:border sm:border-black/10 sm:shadow-xl dark:bg-zinc-950 dark:sm:border-white/10"
+      class="mx-auto flex h-full w-full max-w-[1352px] flex-col bg-white sm:rounded-2xl sm:border sm:border-black/10 sm:shadow-xl dark:bg-zinc-950 dark:sm:border-white/10"
     >
       <SiteHeader v-if="showHeader" class="sm:rounded-t-2xl" />
 

@@ -54,7 +54,7 @@ function isActive(name: string) {
     class="sticky top-0 z-50 h-16 shrink-0 border-b border-black/[0.06] bg-white/85 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-950/85"
   >
     <nav
-      class="mx-auto flex h-full w-full max-w-6xl items-center justify-center gap-0.5 px-1 sm:gap-1 sm:px-4"
+      class="mx-auto flex h-full w-full max-w-[1352px] items-center justify-center gap-0.5 px-1 sm:gap-1 sm:px-4"
       aria-label="站点导航"
     >
       <RouterLink

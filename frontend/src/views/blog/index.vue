@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ArticleCard from '@/components/biz/ArticleCard.vue'
 import { getArticles, getCategoriesFlat, getTags } from '@/api/blog'
@@ -12,7 +12,7 @@ const router = useRouter()
  * 每页固定 12 篇。配合 ArticleCard 的固定 200px 高度，
  * 一页的高度是恒定的（6 行 × 200 + 5 × 24 间距），底部分页器不会跳。
  */
-const PAGE_SIZE = 12
+const PAGE_SIZE = 30
 
 const articles = ref<ArticleSummary[]>([])
 const categories = ref<BlogCategory[]>([])
@@ -41,6 +41,14 @@ const tagId = computed(() => toId(route.query.tag))
 const author = computed(() => firstString(route.query.author))
 const keyword = computed(() => firstString(route.query.q) ?? '')
 const pageNum = computed(() => Math.max(1, Number(firstString(route.query.page)) || 1))
+
+/** 实际已加载到第几页（移动端无限滚动会往后追加，桌面端由分页器驱动） */
+const loadedPage = ref(1)
+const loadingMore = ref(false)
+/** 列表底部哨兵：进入视口就加载下一页（仅移动端） */
+const sentinel = ref<HTMLElement | null>(null)
+const scrollRoot = ref<HTMLElement | null>(null)
+let observer: IntersectionObserver | undefined
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / PAGE_SIZE)))
 
 const activeTagName = computed(() => tags.value.find((tag) => tag.id === tagId.value)?.name)
@@ -66,28 +74,56 @@ const searchInput = ref(keyword.value)
 
 // ---------------------------------------------------------------- 数据
 
-async function load() {
-  loading.value = true
-  errorMessage.value = ''
+async function load(append = false) {
+  if (append) loadingMore.value = true
+  else loading.value = true
+  if (!append) errorMessage.value = ''
+
+  const targetPage = append ? loadedPage.value : pageNum.value
   try {
     const result = await getArticles({
-      pageNum: pageNum.value,
+      pageNum: targetPage,
       pageSize: PAGE_SIZE,
       categoryId: categoryId.value,
       tagId: tagId.value,
       keyword: keyword.value || undefined,
       author: author.value,
     })
-    articles.value = result.list
+    articles.value = append ? [...articles.value, ...result.list] : result.list
     total.value = result.total
+    loadedPage.value = targetPage
   } catch {
-    errorMessage.value = '文章加载失败，请稍后重试'
-    articles.value = []
-    total.value = 0
+    if (!append) {
+      errorMessage.value = '文章加载失败，请稍后重试'
+      articles.value = []
+      total.value = 0
+    }
   } finally {
     loading.value = false
+    loadingMore.value = false
   }
 }
+
+/** 移动端：底部哨兵进入视口就追加下一页（桌面端有分页器，不触发） */
+function setupSentinel() {
+  observer?.disconnect()
+  if (!sentinel.value || !scrollRoot.value) return
+
+  observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries[0]?.isIntersecting) return
+      if (!window.matchMedia('(max-width: 1023px)').matches) return
+      if (loading.value || loadingMore.value) return
+      if (loadedPage.value >= totalPages.value) return
+      loadedPage.value += 1
+      load(true)
+    },
+    { root: scrollRoot.value, rootMargin: '300px' },
+  )
+  observer.observe(sentinel.value)
+}
+
+onBeforeUnmount(() => observer?.disconnect())
 
 watch(
   () => route.query,
@@ -99,7 +135,9 @@ watch(
 )
 
 onMounted(async () => {
-  load()
+  await load()
+  await nextTick()
+  setupSentinel()
   try {
     const [cats, tagList] = await Promise.all([getCategoriesFlat(), getTags()])
     categories.value = cats
@@ -150,7 +188,7 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
 <template>
   <!-- 阅读页不用极光背景：大面积流动的渐变动画在长时间阅读时很伤眼 -->
   <div class="flex h-full min-h-0 flex-col overflow-hidden">
-    <div class="mx-auto flex h-full w-full max-w-6xl flex-col px-2 pb-2 pt-2 sm:px-4 sm:pt-6 lg:pb-4">
+    <div class="mx-auto flex h-full w-full max-w-[1352px] flex-col px-2 pb-2 pt-2 lg:pb-3 lg:pt-3">
       <!-- 标题栏不显示；留一个只有读屏软件能看到的 h1，别让页面没有主标题 -->
       <h1 class="sr-only">文章</h1>
 
@@ -158,7 +196,7 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
       <div class="flex min-h-0 flex-1 gap-3 lg:gap-6">
         <!-- ============ 正文列 ============ -->
         <div class="flex min-w-0 flex-1 flex-col">
-          <form class="mb-4 flex shrink-0 items-center gap-2" @submit.prevent="submitSearch">
+          <form class="mb-2 flex shrink-0 items-center gap-2 lg:mb-3" @submit.prevent="submitSearch">
             <input
               v-model="searchInput"
               type="search"
@@ -173,7 +211,7 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
             </button>
           </form>
 
-          <div v-if="hasFilter" class="mb-4 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+          <div v-if="hasFilter" class="mb-2 flex flex-wrap items-center gap-2 text-xs text-zinc-400 lg:mb-3">
             <span>已筛选</span>
             <span v-if="activeCategoryName" class="rounded bg-black/[0.06] px-2 py-0.5 text-zinc-600 dark:bg-white/[0.08] dark:text-zinc-300">
               {{ activeCategoryName }}
@@ -193,12 +231,12 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
           </div>
 
           <!-- 唯一滚动的区域：搜索框与分页因此始终停在原位 -->
-          <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-0.5 sm:pr-2">
+          <div ref="scrollRoot" class="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-0.5 sm:pr-2">
             <div v-if="loading" class="py-16 text-center text-sm text-zinc-400">加载中…</div>
 
           <div v-else-if="errorMessage" class="py-16 text-center">
             <p class="text-sm text-red-500">{{ errorMessage }}</p>
-            <button type="button" class="mt-3 text-sm underline" @click="load">重试</button>
+            <button type="button" class="mt-3 text-sm underline" @click="load()">重试</button>
           </div>
 
           <div v-else-if="articles.length === 0" class="py-16 text-center">
@@ -222,12 +260,16 @@ const hasFilter = computed(() => !!(categoryId.value || tagId.value || author.va
                 :priority="index === 0"
               />
             </div>
+
+            <!-- 移动端无限滚动：哨兵进入视口就追加下一页（桌面端由分页器控制，不触发） -->
+            <div ref="sentinel" class="h-6" aria-hidden="true" />
+            <p v-if="loadingMore" class="pb-2 text-center text-xs text-zinc-400">加载中…</p>
           </div>
 
           <!-- 分页：卡片高度固定后，这里的位置也就是固定的 -->
           <nav
             v-if="totalPages > 1"
-            class="mt-2 flex shrink-0 flex-nowrap items-center justify-center gap-1.5 text-xs sm:mt-4 sm:gap-2 sm:text-sm"
+            class="mt-2 hidden shrink-0 flex-nowrap items-center justify-center gap-1.5 text-xs sm:mt-4 sm:gap-2 sm:text-sm lg:flex"
             aria-label="分页"
           >
             <button

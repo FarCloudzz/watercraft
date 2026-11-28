@@ -40,7 +40,8 @@ watch(slug, (next) => {
 </script>
 
 <template>
-  <div>
+  <!-- 唯一允许选中复制的页面：给整棵子树放开 user-select -->
+  <div class="select-text">
     <div class="mx-auto w-full max-w-3xl px-4 pb-24 pt-10">
       <RouterLink
         to="/blog"

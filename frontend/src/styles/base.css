@@ -51,3 +51,10 @@ body {
 .dark ::-webkit-scrollbar-thumb {
   background-color: rgb(255 255 255 / 0.2);
 }
+
+/* 站点禁止选中复制，但输入框必须能选中/编辑 */
+input,
+textarea,
+select {
+  user-select: text;
+}
