@@ -1,0 +1,97 @@
+### ---------------------------------------------------------------------------
+### 博客域接口冒烟（分类 / 标签）
+### 先跑「登录」，后续请求用 @name login 引用 token
+### ---------------------------------------------------------------------------
+
+@host = http://localhost:8082
+@api = {{host}}/api
+@email = admin@watercraft.local
+@password = 123456
+
+### 登录
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### 分类树（种子：随笔 / 技术）
+GET {{api}}/blog/categories
+Authorization: Bearer {{login.response.body.$.data.token}}
+
+### 分类平铺（后台下拉用）
+GET {{api}}/blog/categories/flat
+Authorization: Bearer {{login.response.body.$.data.token}}
+
+### 新增分类（slug 留空 → 由名称自动生成，中文保留）
+# @name newCategory
+POST {{api}}/blog/categories
+Authorization: Bearer {{login.response.body.$.data.token}}
+Content-Type: application/json
+
+{
+  "name": "读书笔记",
+  "description": "书摘与感想",
+  "parentId": 0,
+  "sort": 10
+}
+
+### 修改刚新增的分类
+PUT {{api}}/blog/categories/{{newCategory.response.body.$.data}}
+Authorization: Bearer {{login.response.body.$.data.token}}
+Content-Type: application/json
+
+{
+  "name": "读书笔记（改）",
+  "description": "书摘、划线、感想",
+  "parentId": 0,
+  "sort": 11
+}
+
+### slug 重复（应返回 1004）
+POST {{api}}/blog/categories
+Authorization: Bearer {{login.response.body.$.data.token}}
+Content-Type: application/json
+
+{
+  "name": "随笔副本",
+  "slug": "essay",
+  "parentId": 0,
+  "sort": 0
+}
+
+### 删除有文章的分类（应返回 400：随笔 下挂着 1 篇示例文章）
+DELETE {{api}}/blog/categories/1
+Authorization: Bearer {{login.response.body.$.data.token}}
+
+### 删除刚建的分类（应成功）
+DELETE {{api}}/blog/categories/{{newCategory.response.body.$.data}}
+Authorization: Bearer {{login.response.body.$.data.token}}
+
+### 标签云（带文章数）
+GET {{api}}/blog/tags
+Authorization: Bearer {{login.response.body.$.data.token}}
+
+### 新增标签
+# @name newTag
+POST {{api}}/blog/tags
+Authorization: Bearer {{login.response.body.$.data.token}}
+Content-Type: application/json
+
+{
+  "name": "Vite"
+}
+
+### 删除被文章引用的标签（应返回 400：vue）
+DELETE {{api}}/blog/tags/2
+Authorization: Bearer {{login.response.body.$.data.token}}
+
+### 删除刚建的标签（应成功）
+DELETE {{api}}/blog/tags/{{newTag.response.body.$.data}}
+Authorization: Bearer {{login.response.body.$.data.token}}
+
+### 无权访问（未登录 → 401）
+GET {{api}}/blog/categories
