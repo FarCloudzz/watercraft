@@ -1,116 +1,123 @@
 <script setup lang="ts">
-import { Motion } from 'motion-v'
-import { responsiveImage, type ResponsiveImage } from '@/utils/image'
-
-interface Project {
-  title: string
-  summary: string
-  cover: ResponsiveImage
-  tags: string[]
-  status: '进行中' | '已归档'
-  repo?: string
-}
+import { onMounted, ref } from 'vue'
+import { getWorks } from '@/api/work'
+import type { WorkSummary } from '@/types/work'
 
 /**
- * 手写数据，等 M5 把 work_item 表接上后改成接口读。
- * 这里只放真实存在的项目，不编造。
+ * 作品列表。
+ *
+ * 作品是"简历上的东西"，所以不显示时间、不显示阅读量，
+ * 只给：封面、标题、简介、技术栈，以及仓库 / 演示两个去处。
  */
-const projects: Project[] = [
-  {
-    title: 'watercraft',
-    summary:
-      '正在重构的个人站点：博客 + 知识库 + 作品集 + 后台管理。前后端分离，从零重写。',
-    cover: responsiveImage('data2'),
-    tags: ['Vue 3', 'TypeScript', 'Spring Boot', 'PostgreSQL', 'MyBatis-Plus'],
-    status: '进行中',
-    repo: 'https://github.com/FarCloudzz/watercraft',
-  },
-  {
-    title: 'waterWiki（上一代）',
-    summary:
-      'watercraft 的前身：一个 Vue 3 单页 demo，视觉语言（极光背景、磁吸 Dock、3D 卡片）都是从它继承下来的。',
-    cover: responsiveImage('art2'),
-    tags: ['Vue 3', 'Vite', 'Element Plus', 'Tailwind'],
-    status: '已归档',
-  },
-]
+const works = ref<WorkSummary[]>([])
+const loading = ref(true)
+const errorMessage = ref('')
+
+async function load() {
+  loading.value = true
+  errorMessage.value = ''
+  try {
+    const result = await getWorks({ pageNum: 1, pageSize: 50 })
+    works.value = result.list
+  } catch {
+    errorMessage.value = '作品加载失败，请稍后重试'
+    works.value = []
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(load)
 </script>
 
 <template>
   <div>
-    <Motion
-      as="div"
-      :initial="{ opacity: 0, y: 40, filter: 'blur(10px)' }"
-      :while-in-view="{ opacity: 1, y: 0, filter: 'blur(0px)' }"
-      :transition="{ delay: 0.2, duration: 0.8, ease: 'easeInOut' }"
-      class="mx-auto w-full max-w-5xl px-4 pb-24 pt-10"
-    >
-      <header class="mb-10 text-center">
-        <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">个人作品</h1>
-        <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">写过的、正在写的</p>
+    <div class="mx-auto w-full max-w-5xl px-3 pb-16 pt-6 lg:px-4">
+      <header class="mb-8">
+        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">作品</h1>
+        <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+          做过的东西。能开源的放在仓库里，能访问的给个演示地址。
+        </p>
       </header>
 
-      <div class="grid gap-6 sm:grid-cols-2">
+      <div v-if="loading" class="py-20 text-center text-sm text-zinc-400">加载中…</div>
+
+      <div v-else-if="errorMessage" class="py-20 text-center">
+        <p class="text-sm text-red-500">{{ errorMessage }}</p>
+        <button type="button" class="mt-3 text-sm underline" @click="load">重试</button>
+      </div>
+
+      <div v-else-if="works.length === 0" class="py-20 text-center">
+        <p class="text-4xl">🛠️</p>
+        <p class="mt-3 text-sm text-zinc-500">还没有作品</p>
+      </div>
+
+      <div v-else class="grid gap-3 sm:grid-cols-2">
         <article
-          v-for="project in projects"
-          :key="project.title"
-          class="group flex flex-col overflow-hidden rounded-2xl border border-black/[0.08] bg-white/70 shadow-sm backdrop-blur transition hover:-translate-y-1 hover:shadow-xl dark:border-white/[0.12] dark:bg-zinc-900/70"
+          v-for="work in works"
+          :key="work.id"
+          class="group flex flex-col overflow-hidden rounded-xl border border-black/[0.08] bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg dark:border-white/10 dark:bg-zinc-900"
         >
-          <div class="aspect-video overflow-hidden">
-            <img
-              :src="project.cover.src"
-              :srcset="project.cover.srcset"
-              sizes="(min-width: 640px) 45vw, 90vw"
-              :alt="project.title"
-              loading="lazy"
-              decoding="async"
-              class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-          </div>
-
-          <div class="flex flex-1 flex-col p-5">
-            <div class="mb-2 flex items-center justify-between gap-2">
-              <h2 class="text-lg font-semibold">{{ project.title }}</h2>
-              <span
-                class="shrink-0 rounded-full px-2.5 py-0.5 text-xs"
-                :class="
-                  project.status === '进行中'
-                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
-                    : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-500/15 dark:text-zinc-300'
-                "
-              >
-                {{ project.status }}
-              </span>
+          <RouterLink :to="`/works/${work.id}`" class="block">
+            <div v-if="work.coverUrl" class="h-40 overflow-hidden">
+              <img
+                :src="work.coverUrl"
+                :alt="work.title"
+                loading="lazy"
+                decoding="async"
+                class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              />
             </div>
+            <div v-else class="flex h-40 items-center justify-center bg-zinc-100 text-4xl dark:bg-zinc-800">
+              🧩
+            </div>
+          </RouterLink>
 
-            <p class="mb-4 flex-1 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-              {{ project.summary }}
+          <div class="flex flex-1 flex-col p-3.5 lg:p-4">
+            <RouterLink
+              :to="`/works/${work.id}`"
+              class="text-base font-semibold transition-colors hover:text-sky-600 dark:hover:text-sky-400"
+            >
+              {{ work.title }}
+            </RouterLink>
+
+            <p v-if="work.summary" class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
+              {{ work.summary }}
             </p>
 
-            <div class="mb-4 flex flex-wrap gap-1.5">
+            <div v-if="work.tech.length" class="mt-2.5 flex flex-wrap gap-1">
               <span
-                v-for="tag in project.tags"
-                :key="tag"
-                class="rounded-md bg-black/[0.06] px-2 py-0.5 text-[11px] text-zinc-600 dark:bg-white/[0.08] dark:text-zinc-300"
+                v-for="tech in work.tech"
+                :key="tech"
+                class="rounded bg-black/[0.05] px-1.5 py-0.5 text-[11px] text-zinc-600 dark:bg-white/[0.08] dark:text-zinc-300"
               >
-                {{ tag }}
+                {{ tech }}
               </span>
             </div>
 
-            <a
-              v-if="project.repo"
-              :href="project.repo"
-              target="_blank"
-              rel="noreferrer noopener"
-              class="text-sm text-zinc-600 underline underline-offset-4 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
-            >
-              查看仓库 →
-            </a>
+            <div class="mt-3 flex items-center gap-3 text-xs">
+              <a
+                v-if="work.repoUrl"
+                :href="work.repoUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-zinc-500 underline-offset-4 hover:text-zinc-800 hover:underline dark:text-zinc-400 dark:hover:text-white"
+              >
+                仓库
+              </a>
+              <a
+                v-if="work.demoUrl"
+                :href="work.demoUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-sky-600 underline-offset-4 hover:underline dark:text-sky-400"
+              >
+                演示 →
+              </a>
+            </div>
           </div>
         </article>
       </div>
-
-      <p class="mt-10 text-center text-xs text-zinc-400 dark:text-zinc-500">更多作品整理中</p>
-    </Motion>
+    </div>
   </div>
 </template>

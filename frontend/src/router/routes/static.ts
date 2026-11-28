@@ -46,6 +46,12 @@ export const staticRoutes: RouteRecordRaw[] = [
         meta: { public: true, title: '个人作品' },
       },
       {
+        path: 'works/:id(\\d+)',
+        name: 'workDetail',
+        component: () => import('@/views/site/WorkDetail.vue'),
+        meta: { public: true, title: '作品' },
+      },
+      {
         // WiKi 有两个并列的分类，各自一条路由；/wiki 直接跳到默认分类
         path: 'wiki',
         redirect: '/wiki/caritas',
@@ -143,6 +149,18 @@ export const staticRoutes: RouteRecordRaw[] = [
           name: 'adminLifeEdit',
           component: () => import('@/views/admin/content/life/edit.vue'),
           meta: { title: '编辑生活记录', access: 'content:life:update' },
+        },
+        {
+          path: 'content/work/new',
+          name: 'adminWorkNew',
+          component: () => import('@/views/admin/content/work/edit.vue'),
+          meta: { title: '新建作品', access: 'content:work:create' },
+        },
+        {
+          path: 'content/work/:id(\\d+)',
+          name: 'adminWorkEdit',
+          component: () => import('@/views/admin/content/work/edit.vue'),
+          meta: { title: '编辑作品', access: 'content:work:update' },
         },
     ],
   },

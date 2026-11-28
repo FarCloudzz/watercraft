@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
 import { Motion } from 'motion-v'
+import { getProfile } from '@/api/profile'
+import type { SiteProfile } from '@/types/profile'
 import { ArrowRight, FolderOpened, Link, Message } from '@element-plus/icons-vue'
 import type { Component } from 'vue'
 import ExpandableGallery from '@/components/ui/ExpandableGallery/ExpandableGallery.vue'
@@ -70,7 +73,37 @@ interface Contact {
   icon: Component
 }
 
-const contacts: Contact[] = [
+/**
+ * 站点资料：副标题与联系方式优先用库里的（后台可改），取不到再退回下面写死的这份。
+ */
+const profile = ref<SiteProfile | null>(null)
+
+onMounted(async () => {
+  try {
+    profile.value = await getProfile()
+  } catch {
+    // 接口挂了就用本地兜底内容，页面不能白屏
+  }
+})
+
+/** 库里的 socials 是键值对；没有协议头的按邮箱处理 */
+const contactsFromProfile = computed<Contact[]>(() => {
+  const socials = profile.value?.socials ?? {}
+  const iconOf = (label: string) => {
+    const key = label.toLowerCase()
+    if (key.includes('mail') || label.includes('邮')) return Message
+    if (key.includes('git')) return Link
+    return FolderOpened
+  }
+  return Object.entries(socials).map(([label, value]) => ({
+    label,
+    value,
+    href: value.includes('://') || value.startsWith('mailto:') ? value : `mailto:${value}`,
+    icon: iconOf(label),
+  }))
+})
+
+const fallbackContacts: Contact[] = [
   {
     label: 'GitHub',
     value: 'FarCloudzz',
@@ -90,6 +123,13 @@ const contacts: Contact[] = [
     icon: FolderOpened,
   },
 ]
+
+const contacts = computed<Contact[]>(() =>
+  contactsFromProfile.value.length > 0 ? contactsFromProfile.value : fallbackContacts,
+)
+
+/** 副标题优先用库里的 headline */
+const subtitle = computed(() => profile.value?.headline ?? '从水产养殖到软件工程，再到智能制造')
 </script>
 
 <template>
@@ -114,13 +154,20 @@ const contacts: Contact[] = [
         <header class="mb-6 px-1">
           <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">个人简历</h1>
           <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-            从水产养殖到软件工程，再到智能制造
+            {{ subtitle }}
           </p>
         </header>
 
         <div
           class="rounded-2xl border border-black/[0.08] bg-white/60 p-6 shadow-xl shadow-black/5 backdrop-blur-xl sm:p-8 dark:border-white/[0.12] dark:bg-zinc-900/60"
         >
+          <!-- 简介：来自 site_profile.bio_md，后端渲染并消毒 -->
+          <div
+            v-if="profile?.bioHtml"
+            class="article-content mb-8 border-b border-black/[0.06] pb-6 text-sm dark:border-white/10"
+            v-html="profile.bioHtml"
+          />
+
           <TracingBeam class="pl-5">
             <div class="space-y-10">
               <article v-for="item in timeline" :key="item.period">

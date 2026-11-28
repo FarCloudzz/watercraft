@@ -54,7 +54,11 @@ public class SecurityConfig {
             "/wiki/entries/*",
             // 生活记录：前台「生活」页要匿名可读
             "/life/moments",
-            "/life/moments/*"
+            "/life/moments/*",
+            // 作品与站点资料：前台匿名可读
+            "/works",
+            "/works/*",
+            "/profile"
     };
 
     private final ObjectMapper objectMapper;
