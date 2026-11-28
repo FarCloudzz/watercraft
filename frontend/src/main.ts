@@ -7,6 +7,7 @@ import { vPerm } from './directives/perm'
 
 import './styles/tailwind.css'
 import './styles/base.css'
+import './styles/markdown.css'
 
 /**
  * 注意：这里**刻意不注册 Element Plus**。

@@ -103,6 +103,23 @@ class MarkdownRendererTest {
     }
 
     @Test
+    @DisplayName("站内相对路径的图片要保留（否则文章里的图全是空标签）")
+    void keepsRelativeImageSrc() {
+        String html = renderer.render("![极光](/api/uploads/2026/11/49/abc.jpg)");
+
+        assertThat(html).contains("src=\"/api/uploads/2026/11/49/abc.jpg\"");
+        assertThat(html).contains("alt=\"极光\"");
+    }
+
+    @Test
+    @DisplayName("站内相对链接要保留")
+    void keepsRelativeLink() {
+        String html = renderer.render("[回到列表](/blog)");
+
+        assertThat(html).contains("href=\"/blog\"");
+    }
+
+    @Test
     @DisplayName("取消勾选状态的任务列表可渲染")
     void rendersTaskList() {
         String html = renderer.render("- [x] 已完成\n- [ ] 未完成");

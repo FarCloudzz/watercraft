@@ -1,5 +1,6 @@
 package com.watercraft.api.controller;
 
+import com.watercraft.api.security.CurrentUserHolder;
 import com.watercraft.common.query.PageQuery;
 import com.watercraft.common.result.PageResult;
 import com.watercraft.common.result.Result;
@@ -31,7 +32,7 @@ public class BlogArticleController {
         this.articleService = articleService;
     }
 
-    /** 分页 + 筛选：categoryId / tagId / keyword / status */
+    /** 分页 + 筛选：categoryId / tagId / keyword / status（status 仅登录后有效） */
     @GetMapping
     public Result<PageResult<ArticleService.ArticleSummary>> page(
             PageQuery pageQuery,
@@ -39,20 +40,22 @@ public class BlogArticleController {
             @RequestParam(required = false) Long tagId,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Integer status) {
+        boolean anonymous = CurrentUserHolder.nullable() == null;
         return Result.ok(articleService.page(pageQuery,
-                new ArticleService.ArticleQuery(categoryId, tagId, keyword, status)));
+                new ArticleService.ArticleQuery(categoryId, tagId, keyword, status), anonymous));
     }
 
-    /** 后台编辑：按 id 取，含 contentMd 与 version */
+    /** 后台编辑：按 id 取，含 contentMd 与 version（必须登录） */
     @GetMapping("/id/{id}")
     public Result<ArticleService.ArticleDetail> detailById(@PathVariable Long id) {
         return Result.ok(articleService.detailById(id));
     }
 
-    /** 前台阅读：按 slug 取，顺带 +1 阅读量 */
+    /** 前台阅读：按 slug 取，顺带 +1 阅读量；访客只能读到已发布 */
     @GetMapping("/slug/{slug}")
     public Result<ArticleService.ArticleDetail> detailBySlug(@PathVariable String slug) {
-        return Result.ok(articleService.detailBySlug(slug));
+        boolean anonymous = CurrentUserHolder.nullable() == null;
+        return Result.ok(articleService.detailBySlug(slug, anonymous));
     }
 
     @PostMapping

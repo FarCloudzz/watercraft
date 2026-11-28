@@ -68,12 +68,21 @@ public interface ArticleService {
     record ArticleQuery(Long categoryId, Long tagId, String keyword, Integer status) {
     }
 
-    PageResult<ArticleSummary> page(PageQuery pageQuery, ArticleQuery query);
+    /**
+     * 分页查询。
+     *
+     * @param onlyPublished true 时强制只返回已发布（访客视角），忽略 query 里的 status
+     */
+    PageResult<ArticleSummary> page(PageQuery pageQuery, ArticleQuery query, boolean onlyPublished);
 
     ArticleDetail detailById(Long id);
 
-    /** 按 slug 取，顺带 +1 阅读量 */
-    ArticleDetail detailBySlug(String slug);
+    /**
+     * 按 slug 取，顺带 +1 阅读量。
+     *
+     * @param onlyPublished true 时草稿/归档一律当 404（防止访客猜到 slug 偷看未发布内容）
+     */
+    ArticleDetail detailBySlug(String slug, boolean onlyPublished);
 
     Long create(ArticleCommand command);
 

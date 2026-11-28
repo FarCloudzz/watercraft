@@ -6,6 +6,7 @@ import com.watercraft.common.result.Result;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -26,13 +27,27 @@ import java.nio.charset.StandardCharsets;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    /** 无需登录即可访问的路径（不含 context-path，Spring Security 匹配的是 servletPath） */
-    private static final String[] PUBLIC_PATHS = {
+    /** 无需登录即可访问的路径（不限方法） */
+    private static final String[] PUBLIC_ANY = {
             "/health",
             "/auth/login",
             "/auth/logout",
             // 上传的图片要能被博客访客直接看到（静态资源由 WebMvcConfig 映射）
             "/uploads/**"
+    };
+
+    /**
+     * 匿名可访问的 **GET** 接口（博客前台阅读）。
+     *
+     * <p>只放 GET：写接口仍然要登录 + 权限码。
+     * 注意"访客只能看已发布"是在 BlogArticleController 里按登录态强制的，
+     * 不在这里做 —— 这里只管有没有登录。
+     */
+    private static final String[] PUBLIC_GET = {
+            "/blog/articles",
+            "/blog/articles/slug/**",
+            "/blog/categories/**",
+            "/blog/tags"
     };
 
     private final ObjectMapper objectMapper;
@@ -57,7 +72,8 @@ public class SecurityConfig {
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(registry -> registry
-                        .requestMatchers(PUBLIC_PATHS).permitAll()
+                        .requestMatchers(PUBLIC_ANY).permitAll()
+                        .requestMatchers(HttpMethod.GET, PUBLIC_GET).permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(handling -> handling

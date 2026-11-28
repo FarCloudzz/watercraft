@@ -16,6 +16,9 @@ import com.watercraft.service.ArticleService;
 import com.watercraft.service.markdown.HtmlSanitizer;
 import com.watercraft.service.markdown.MarkdownRenderer;
 import com.watercraft.service.support.SlugUtils;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -63,11 +66,21 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
-    public PageResult<ArticleSummary> page(PageQuery pageQuery, ArticleQuery query) {
+    public PageResult<ArticleSummary> page(PageQuery pageQuery, ArticleQuery query, boolean onlyPublished) {
+        // 访客视角：无论前端传什么 status，都只返回已发布。
+        // 注意别写成三元表达式 —— int 与可能为 null 的 Integer 混在一起会被拆箱成 int，
+        // query.status() 为 null 时直接 NPE。
+        Integer status;
+        if (onlyPublished) {
+            status = STATUS_PUBLISHED;
+        } else {
+            status = query == null ? null : query.status();
+        }
+
         Page<BlogArticle> page = new Page<>(pageQuery.getPageNum(), pageQuery.getPageSize());
         IPage<BlogArticle> result = articleMapper.selectPageFiltered(
                 page,
-                query == null ? null : query.status(),
+                status,
                 query == null ? null : query.categoryId(),
                 query == null ? null : query.tagId(),
                 query == null ? null : trimToNull(query.keyword()));
@@ -90,11 +103,15 @@ public class ArticleServiceImpl implements ArticleService {
 
     @Override
     @Transactional
-    public ArticleDetail detailBySlug(String slug) {
+    public ArticleDetail detailBySlug(String slug, boolean onlyPublished) {
         BlogArticle article = articleMapper.selectOne(new LambdaQueryWrapper<BlogArticle>()
                 .eq(BlogArticle::getSlug, slug)
                 .last("limit 1"));
         if (article == null) {
+            throw BizException.of(ErrorCode.NOT_FOUND, "文章不存在：" + slug);
+        }
+        // 访客不能通过 slug 看未发布内容，统一按 404 处理，不透露"存在但不可见"
+        if (onlyPublished && (article.getStatus() == null || article.getStatus() != STATUS_PUBLISHED)) {
             throw BizException.of(ErrorCode.NOT_FOUND, "文章不存在：" + slug);
         }
 
@@ -218,7 +235,7 @@ public class ArticleServiceImpl implements ArticleService {
 
         String contentMd = command.contentMd() == null ? "" : command.contentMd();
         // 关键一步：服务端渲染 + 消毒
-        String contentHtml = markdownRenderer.render(contentMd);
+        String contentHtml = stripLeadingTitle(markdownRenderer.render(contentMd), title);
 
         String summary = StringUtils.hasText(command.summary())
                 ? command.summary().trim()
@@ -267,6 +284,27 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     /**
+     * 去掉正文开头那个和标题重复的 {@code <h1>}。
+     *
+     * <p>写 Markdown 时习惯性会写 `# 标题`，但详情页的标题栏已经渲染过一遍，
+     * 页面上就会出现两个一模一样的大标题。这里在渲染后兜底：首元素是 h1 且文字与标题一致就删掉。
+     */
+    private static String stripLeadingTitle(String html, String title) {
+        if (html == null || html.isBlank() || title == null) {
+            return html;
+        }
+        Document document = Jsoup.parseBodyFragment(html);
+        document.outputSettings().prettyPrint(false);
+
+        Element first = document.body().children().first();
+        if (first != null && "h1".equals(first.tagName())
+                && first.text().trim().equals(title.trim())) {
+            first.remove();
+        }
+        return document.body().html();
+    }
+
+    /**
      * 从**已消毒的 HTML** 抽摘要。
      *
      * <p>为什么不是从 Markdown 原文抽：原文里可能带 {@code <script>}、表格竖线、列表符号，
@@ -274,13 +312,14 @@ public class ArticleServiceImpl implements ArticleService {
      * 从消毒后的 HTML 取纯文本，顺带解决了 Markdown 语法残留。
      */
     private String summarize(String sanitizedHtml) {
-        String text = htmlSanitizer.toPlainText(sanitizedHtml);
+        String text = htmlSanitizer.toSummaryText(sanitizedHtml);
         text = SPACES.matcher(text).replaceAll(" ").trim();
 
         if (text.isEmpty()) {
             return null;
         }
-        return text.length() <= SUMMARY_MAX ? text : text.substring(0, SUMMARY_MAX);
+        // 截断时补省略号，否则列表里会看到半截话
+        return text.length() <= SUMMARY_MAX ? text : text.substring(0, SUMMARY_MAX) + "…";
     }
 
     private ArticleSummary toSummary(BlogArticle article) {

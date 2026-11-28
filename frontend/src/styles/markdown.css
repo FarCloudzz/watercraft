@@ -1,0 +1,220 @@
+/**
+ * 文章正文排版。
+ *
+ * 后端渲染出来的 HTML 是「裸标签」（h1/h2/p/ul/pre/table/img…），
+ * 这里统一给它们排版。用全局样式而不是 scoped —— 因为内容是 v-html 注入的，
+ * scoped 的 data 属性加不到动态内容上。
+ *
+ * 没有引入 @tailwindcss/typography：只要覆盖这些标签，自己写更精准、也少一个依赖。
+ */
+
+.article-content {
+  font-size: 16px;
+  line-height: 1.85;
+  color: rgb(63 63 70); /* zinc-700 */
+  word-break: break-word;
+}
+
+.dark .article-content {
+  color: rgb(212 212 216); /* zinc-300 */
+}
+
+/* 统一的竖向节奏 */
+.article-content > * + * {
+  margin-top: 1.15em;
+}
+
+.article-content h1,
+.article-content h2,
+.article-content h3,
+.article-content h4 {
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: rgb(24 24 27); /* zinc-900 */
+}
+
+.dark .article-content h1,
+.dark .article-content h2,
+.dark .article-content h3,
+.dark .article-content h4 {
+  color: rgb(250 250 250);
+}
+
+.article-content h1 {
+  font-size: 1.55em;
+  margin-top: 1.6em;
+}
+
+.article-content h2 {
+  font-size: 1.3em;
+  margin-top: 1.8em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid rgb(0 0 0 / 0.06);
+  /* 有锚点时跳转不要被顶部 Dock 挡住 */
+  scroll-margin-top: 6rem;
+}
+
+.dark .article-content h2 {
+  border-bottom-color: rgb(255 255 255 / 0.08);
+}
+
+.article-content h3 {
+  font-size: 1.12em;
+  margin-top: 1.6em;
+  scroll-margin-top: 6rem;
+}
+
+.article-content h4 {
+  font-size: 1em;
+  margin-top: 1.4em;
+}
+
+.article-content p {
+  margin-top: 1em;
+}
+
+.article-content a {
+  color: rgb(2 132 199); /* sky-700 */
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+}
+
+.dark .article-content a {
+  color: rgb(56 189 248); /* sky-400 */
+}
+
+.article-content a:hover {
+  color: rgb(3 105 161);
+}
+
+.article-content strong {
+  font-weight: 600;
+  color: rgb(24 24 27);
+}
+
+.dark .article-content strong {
+  color: rgb(250 250 250);
+}
+
+.article-content ul,
+.article-content ol {
+  padding-left: 1.5em;
+  margin-top: 1em;
+}
+
+.article-content ul {
+  list-style: disc;
+}
+
+.article-content ol {
+  list-style: decimal;
+}
+
+.article-content li {
+  margin-top: 0.4em;
+}
+
+.article-content li > ul,
+.article-content li > ol {
+  margin-top: 0.4em;
+}
+
+/* 行内代码 */
+.article-content code {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.875em;
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.06);
+  color: rgb(190 24 93); /* rose-700 */
+}
+
+.dark .article-content code {
+  background: rgb(255 255 255 / 0.09);
+  color: rgb(251 113 133);
+}
+
+/* 代码块：里面的 code 要取消行内样式 */
+.article-content pre {
+  margin-top: 1.25em;
+  padding: 1em 1.15em;
+  border-radius: 12px;
+  overflow-x: auto;
+  background: rgb(15 23 42); /* slate-900 */
+  color: rgb(226 232 240);
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.article-content pre code {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+}
+
+.article-content blockquote {
+  margin-top: 1.25em;
+  padding: 0.2em 0 0.2em 1em;
+  border-left: 3px solid rgb(14 165 233 / 0.5);
+  color: rgb(82 82 91);
+}
+
+.dark .article-content blockquote {
+  color: rgb(161 161 170);
+}
+
+/* 表格：窄屏允许横向滚动，避免撑破页面 */
+.article-content table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.925em;
+  margin-top: 1.25em;
+}
+
+.article-content thead {
+  background: rgb(0 0 0 / 0.03);
+}
+
+.dark .article-content thead {
+  background: rgb(255 255 255 / 0.05);
+}
+
+.article-content th,
+.article-content td {
+  border: 1px solid rgb(0 0 0 / 0.08);
+  padding: 0.5em 0.75em;
+  text-align: left;
+  vertical-align: top;
+}
+
+.dark .article-content th,
+.dark .article-content td {
+  border-color: rgb(255 255 255 / 0.1);
+}
+
+.article-content th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.article-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+.article-content hr {
+  margin: 2.2em 0;
+  border: 0;
+  border-top: 1px solid rgb(0 0 0 / 0.08);
+}
+
+.dark .article-content hr {
+  border-top-color: rgb(255 255 255 / 0.1);
+}

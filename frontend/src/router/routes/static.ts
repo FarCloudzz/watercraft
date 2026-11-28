@@ -58,13 +58,14 @@ export const staticRoutes: RouteRecordRaw[] = [
       {
         path: 'blog',
         name: 'blog',
-        component: SitePlaceholder,
-        meta: {
-          public: true,
-          title: '文章阅读',
-          milestone: 'M4',
-          note: '文章列表、详情、目录与标签。',
-        },
+        component: () => import('@/views/blog/index.vue'),
+        meta: { public: true, title: '文章' },
+      },
+      {
+        path: 'blog/:slug',
+        name: 'blogDetail',
+        component: () => import('@/views/blog/detail.vue'),
+        meta: { public: true, title: '文章' },
       },
     ],
   },

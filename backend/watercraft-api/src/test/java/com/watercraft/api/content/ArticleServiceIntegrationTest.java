@@ -176,8 +176,8 @@ class ArticleServiceIntegrationTest {
         Long id = createDraft("阅读量测试");
         String slug = articleService.detailById(id).slug();
 
-        articleService.detailBySlug(slug);
-        ArticleService.ArticleDetail second = articleService.detailBySlug(slug);
+        articleService.detailBySlug(slug, false);
+        ArticleService.ArticleDetail second = articleService.detailBySlug(slug, false);
 
         assertThat(second.viewCount()).isEqualTo(2L);
     }
@@ -189,7 +189,7 @@ class ArticleServiceIntegrationTest {
 
         ArticleService.ArticleQuery query = new ArticleService.ArticleQuery(
                 techCategoryId(), null, "XYZ", 0);
-        PageResult<ArticleService.ArticleSummary> result = articleService.page(new PageQuery(), query);
+        PageResult<ArticleService.ArticleSummary> result = articleService.page(new PageQuery(), query, false);
 
         assertThat(result.list()).extracting(ArticleService.ArticleSummary::id).contains(id);
         assertThat(result.list()).allMatch(item -> item.status() == 0);
@@ -203,7 +203,7 @@ class ArticleServiceIntegrationTest {
                 "带标签的文章", null, null, null, "x", null, 0, false, List.of(3L), null));
 
         PageResult<ArticleService.ArticleSummary> result = articleService.page(
-                new PageQuery(), new ArticleService.ArticleQuery(null, 3L, null, null));
+                new PageQuery(), new ArticleService.ArticleQuery(null, 3L, null, null), false);
 
         assertThat(result.list()).extracting(ArticleService.ArticleSummary::id).contains(id);
     }
@@ -221,5 +221,32 @@ class ArticleServiceIntegrationTest {
         assertThatThrownBy(() -> articleService.detailById(id))
                 .isInstanceOf(BizException.class)
                 .hasMessageContaining("文章不存在");
+    }
+
+    @Test
+    @DisplayName("访客视角：只返回已发布，传入 status=0 也偷看不到草稿")
+    void anonymousOnlySeesPublished() {
+        Long draftId = createDraft("访客不可见的草稿");
+
+        PageResult<ArticleService.ArticleSummary> asVisitor = articleService.page(
+                new PageQuery(), new ArticleService.ArticleQuery(null, null, null, 0), true);
+
+        assertThat(asVisitor.list())
+                .extracting(ArticleService.ArticleSummary::id)
+                .doesNotContain(draftId);
+        assertThat(asVisitor.list()).allMatch(item -> item.status() == 1);
+    }
+
+    @Test
+    @DisplayName("访客按 slug 读草稿返回 404，登录后能读到")
+    void anonymousCannotReadDraftBySlug() {
+        Long id = createDraft("未发布草稿");
+        String slug = articleService.detailById(id).slug();
+
+        assertThatThrownBy(() -> articleService.detailBySlug(slug, true))
+                .isInstanceOfSatisfying(BizException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(404));
+
+        assertThat(articleService.detailBySlug(slug, false).id()).isEqualTo(id);
     }
 }

@@ -1,0 +1,57 @@
+/** 博客域类型，对应后端 ArticleService / CategoryService / TagService 的返回结构 */
+
+export interface ArticleSummary {
+  id: number
+  title: string
+  slug: string
+  summary: string | null
+  coverUrl: string | null
+  categoryId: number | null
+  /** 0 草稿 / 1 已发布 / 2 已归档 */
+  status: number
+  isTop: boolean
+  viewCount: number
+  publishedAt: string | null
+  createdAt: string
+}
+
+export interface TagBrief {
+  id: number
+  name: string
+  slug: string
+}
+
+export interface ArticleDetail extends ArticleSummary {
+  contentMd: string
+  /** 服务端渲染并消毒后的 HTML，可直接 v-html */
+  contentHtml: string
+  updatedAt: string
+  version: number
+  tags: TagBrief[]
+}
+
+export interface BlogCategory {
+  id: number
+  parentId: number
+  name: string
+  slug: string
+  description: string | null
+  sort: number
+  children: BlogCategory[]
+}
+
+export interface BlogTag {
+  id: number
+  name: string
+  slug: string
+  articleCount: number
+}
+
+/** 列表查询参数 */
+export interface ArticleQueryParams {
+  pageNum?: number
+  pageSize?: number
+  categoryId?: number
+  tagId?: number
+  keyword?: string
+}
