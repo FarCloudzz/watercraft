@@ -39,6 +39,16 @@ public class BlogArticle {
 
     private Long categoryId;
 
+    /**
+     * 原作者（从外部导入的内容才有）。
+     *
+     * <p>迁移自 forcaritas.article 的都是他人的知乎回答，必须保留署名。
+     */
+    private String sourceAuthor;
+
+    /** 原文链接（从外部导入的内容才有） */
+    private String sourceUrl;
+
     /** 0 草稿 / 1 已发布 / 2 已归档 */
     private Integer status;
 

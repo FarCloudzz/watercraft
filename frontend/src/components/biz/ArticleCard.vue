@@ -32,7 +32,13 @@ defineProps<{
         >
           置顶
         </span>
-        <span class="text-zinc-400">{{ formatDate(article.publishedAt) }}</span>
+        <!-- 导入的历史内容没有发布日期，用作者署名代替，不编造日期 -->
+        <span v-if="article.publishedAt" class="text-zinc-400">
+          {{ formatDate(article.publishedAt) }}
+        </span>
+        <span v-else-if="article.sourceAuthor" class="text-zinc-400">
+          @{{ article.sourceAuthor }}
+        </span>
       </div>
 
       <h2

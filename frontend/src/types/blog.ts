@@ -13,6 +13,8 @@ export interface ArticleSummary {
   viewCount: number
   publishedAt: string | null
   createdAt: string
+  /** 原作者（仅从外部导入的内容才有） */
+  sourceAuthor: string | null
 }
 
 export interface TagBrief {
@@ -28,6 +30,10 @@ export interface ArticleDetail extends ArticleSummary {
   updatedAt: string
   version: number
   tags: TagBrief[]
+  /** 原作者（仅从外部导入的内容才有） */
+  sourceAuthor: string | null
+  /** 原文链接（仅从外部导入的内容才有） */
+  sourceUrl: string | null
 }
 
 export interface BlogCategory {

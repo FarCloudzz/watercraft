@@ -250,6 +250,9 @@ public class ArticleServiceImpl implements ArticleService {
         target.setCategoryId(command.categoryId());
         target.setStatus(status);
         target.setIsTop(Boolean.TRUE.equals(command.isTop()));
+        // 来源信息：只有导入的历史内容才有，手写文章传 null
+        target.setSourceAuthor(trimToNull(command.sourceAuthor()));
+        target.setSourceUrl(trimToNull(command.sourceUrl()));
     }
 
     private void ensureSlugUnique(String slug, Long selfId) {
@@ -334,7 +337,8 @@ public class ArticleServiceImpl implements ArticleService {
                 article.getIsTop(),
                 article.getViewCount(),
                 article.getPublishedAt(),
-                article.getCreatedAt()
+                article.getCreatedAt(),
+                article.getSourceAuthor()
         );
     }
 
@@ -359,7 +363,9 @@ public class ArticleServiceImpl implements ArticleService {
                 article.getCreatedAt(),
                 article.getUpdatedAt(),
                 article.getVersion(),
-                tags
+                tags,
+                article.getSourceAuthor(),
+                article.getSourceUrl()
         );
     }
 

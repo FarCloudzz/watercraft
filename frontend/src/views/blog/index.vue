@@ -86,7 +86,11 @@ onMounted(async () => {
   try {
     const [cats, tagList] = await Promise.all([getCategoriesFlat(), getTags()])
     categories.value = cats
-    tags.value = tagList.filter((tag) => tag.articleCount > 0)
+    // 导入历史内容后有 160+ 个标签，全部铺开会变成一堵墙，只显示用最多的 20 个
+    tags.value = tagList
+      .filter((tag) => tag.articleCount > 0)
+      .sort((a, b) => b.articleCount - a.articleCount)
+      .slice(0, 20)
   } catch {
     // 筛选项加载失败不影响正文
   }

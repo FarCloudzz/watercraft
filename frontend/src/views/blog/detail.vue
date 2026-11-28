@@ -71,10 +71,12 @@ watch(slug, (next) => {
           </h1>
 
           <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-zinc-500 dark:text-zinc-400">
+            <!-- 导入的历史内容没有发布日，用作者署名代替；两者都没有时不显示分隔点 -->
             <time v-if="article.publishedAt" :datetime="article.publishedAt">
               {{ formatDate(article.publishedAt) }}
             </time>
-            <span aria-hidden="true">·</span>
+            <span v-else-if="article.sourceAuthor">@{{ article.sourceAuthor }}</span>
+            <span v-if="article.publishedAt || article.sourceAuthor" aria-hidden="true">·</span>
             <span>{{ article.viewCount }} 阅读</span>
           </div>
 
@@ -96,6 +98,28 @@ watch(slug, (next) => {
         <div class="article-content" v-html="article.contentHtml" />
 
         <footer class="mt-16 border-t border-black/[0.06] pt-6 dark:border-white/10">
+          <!-- 导入的历史内容必须保留署名与出处 -->
+          <div
+            v-if="article.sourceAuthor || article.sourceUrl"
+            class="mb-6 rounded-xl border border-black/[0.06] bg-black/[0.02] p-4 text-sm dark:border-white/10 dark:bg-white/[0.03]"
+          >
+            <p class="text-zinc-500 dark:text-zinc-400">
+              本文
+              <span v-if="article.sourceAuthor">作者为 @{{ article.sourceAuthor }}</span>
+              <span v-if="article.sourceUrl" class="whitespace-nowrap">
+                ，<a
+                  :href="article.sourceUrl"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  class="text-sky-600 underline underline-offset-2 dark:text-sky-400"
+                >查看原文</a>
+              </span>
+            </p>
+            <p class="mt-1 text-xs text-zinc-400">
+              本站仅作存档整理，版权归原作者所有
+            </p>
+          </div>
+
           <RouterLink
             to="/blog"
             class="text-sm text-zinc-500 underline underline-offset-4 transition hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-white"

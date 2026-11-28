@@ -21,7 +21,9 @@ public interface ArticleService {
             Boolean isTop,
             Long viewCount,
             OffsetDateTime publishedAt,
-            OffsetDateTime createdAt
+            OffsetDateTime createdAt,
+            /** 原作者（导入内容才有），列表卡片用来做署名 */
+            String sourceAuthor
     ) {
     }
 
@@ -42,7 +44,11 @@ public interface ArticleService {
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt,
             Integer version,
-            List<TagBrief> tags
+            List<TagBrief> tags,
+            /** 原作者（导入内容才有，前台展示用） */
+            String sourceAuthor,
+            /** 原文链接（导入内容才有，前台展示用） */
+            String sourceUrl
     ) {
     }
 
@@ -60,8 +66,19 @@ public interface ArticleService {
             Integer status,
             Boolean isTop,
             List<Long> tagIds,
-            Integer version
+            Integer version,
+            /** 原作者，仅导入内容使用 */
+            String sourceAuthor,
+            /** 原文链接，仅导入内容使用 */
+            String sourceUrl
     ) {
+        /** 不带来源信息的常规创建/更新（后台手写文章走这个） */
+        public ArticleCommand(String title, String slug, String summary, String coverUrl,
+                              String contentMd, Long categoryId, Integer status, Boolean isTop,
+                              List<Long> tagIds, Integer version) {
+            this(title, slug, summary, coverUrl, contentMd, categoryId, status, isTop,
+                    tagIds, version, null, null);
+        }
     }
 
     /** 列表筛选条件 */
