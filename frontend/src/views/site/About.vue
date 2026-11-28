@@ -174,7 +174,11 @@ const subtitle = computed(() => profile.value?.headline ?? '从水产养殖到�
             v-html="profile.bioHtml"
           />
 
-          <TracingBeam class="pl-5">
+          <!--
+            左边距要给时间轴留出空间：线在容器内 0~20px 处，
+            移动端 pl-5(20px) 会让正文正好压在线右边缘上，所以移动端加到 pl-8(32px)。
+          -->
+          <TracingBeam class="pl-8 md:pl-5">
             <div class="space-y-10">
               <article v-for="(item, index) in timeline" :key="index">
                 <div

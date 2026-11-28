@@ -5,6 +5,7 @@ import { ArrowDown, Expand, Fold, HomeFilled } from '@element-plus/icons-vue'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import { useAuthStore } from '@/stores/auth'
 import { useMenuStore } from '@/stores/menu'
+import { lastSitePath } from '@/utils/lastSite'
 import { clearDynamicRoutes } from '@/router/dynamic'
 import EpIcon from '@/components/biz/EpIcon.vue'
 import ThemeToggle from '@/components/biz/ThemeToggle.vue'
@@ -19,6 +20,9 @@ const auth = useAuthStore()
 const menu = useMenuStore()
 
 const collapsed = ref(false)
+
+/** 返回站点：回到进后台之前停留的那一页；没有记录就回首页 */
+const backToSite = computed(() => lastSitePath())
 
 /** 一级里既有"目录"也有直接挂根的菜单（如概览），都按统一结构渲染 */
 const sections = computed(() => menu.tree)
@@ -95,8 +99,8 @@ async function handleLogout() {
         <!-- 回前台：后台是独立布局，不给入口就只能改地址栏 -->
         <div class="border-t border-zinc-200 p-2 dark:border-zinc-800">
           <RouterLink
-            to="/"
-            :title="collapsed ? '返回站点首页' : undefined"
+            :to="backToSite"
+            :title="collapsed ? '返回站点' : undefined"
             class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             :class="collapsed ? 'justify-center' : ''"
           >

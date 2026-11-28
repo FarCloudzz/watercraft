@@ -2,6 +2,7 @@ import type { Router } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useMenuStore } from '@/stores/menu'
 import { clearDynamicRoutes, registerDynamicRoutes } from '@/router/dynamic'
+import { rememberSitePath } from '@/utils/lastSite'
 
 /**
  * 全局守卫。
@@ -62,5 +63,10 @@ export function setupGuard(router: Router) {
   router.afterEach((to) => {
     const title = (to.meta.title as string | undefined) ?? ''
     document.title = title ? `${title} · watercraft` : 'watercraft'
+
+    // 记住停留过的站点页面，后台「返回站点」用它回去
+    if (to.name !== 'forbidden' && to.name !== 'notFound') {
+      rememberSitePath(to.fullPath)
+    }
   })
 }
