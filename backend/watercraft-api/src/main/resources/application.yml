@@ -50,6 +50,13 @@ mybatis-plus:
       logic-delete-value: 1
       logic-not-delete-value: 0
 
+watercraft:
+  security:
+    # 生产环境务必用环境变量 JWT_SECRET 覆盖（至少 32 字节，否则 HS256 会抛 WeakKeyException）
+    jwt-secret: ${JWT_SECRET:watercraft-dev-only-secret-please-change-in-production-2026}
+    # token 有效期（小时）：168 = 7 天
+    token-ttl-hours: 168
+
 logging:
   level:
     root: info

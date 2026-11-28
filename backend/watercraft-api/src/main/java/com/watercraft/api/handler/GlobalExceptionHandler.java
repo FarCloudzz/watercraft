@@ -75,6 +75,14 @@ public class GlobalExceptionHandler {
         return Result.fail(ErrorCode.BAD_REQUEST.code(), "请求参数不合法：" + e.getMessage());
     }
 
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    public ResponseEntity<Result<Void>> handleAccessDenied(
+            org.springframework.security.access.AccessDeniedException e) {
+        // 方法级 @PreAuthorize 抛出的 AuthorizationDeniedException 也走这里
+        log.warn("无权限访问：{}", e.getMessage());
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Result.fail(ErrorCode.FORBIDDEN));
+    }
+
     @ExceptionHandler(Exception.class)
     public Result<Void> handleUnexpected(Exception e) {
         log.error("未捕获异常", e);
