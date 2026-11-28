@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import AuroraBackground from '@/components/ui/AuroraBackground/AuroraBackground.vue'
 import { getArticleBySlug } from '@/api/blog'
 import type { ArticleDetail } from '@/types/blog'
 import { formatDate } from '@/utils/date'
@@ -41,8 +40,8 @@ watch(slug, (next) => {
 </script>
 
 <template>
-  <AuroraBackground>
-    <div class="relative z-10 mx-auto w-full max-w-3xl px-4 pb-24 pt-16">
+  <div class="min-h-screen bg-zinc-50 dark:bg-zinc-950">
+    <div class="mx-auto w-full max-w-3xl px-4 pb-24 pt-16">
       <RouterLink
         to="/blog"
         class="mb-8 inline-flex items-center gap-1.5 text-sm text-zinc-500 transition hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-white"
@@ -129,5 +128,5 @@ watch(slug, (next) => {
         </footer>
       </article>
     </div>
-  </AuroraBackground>
+  </div>
 </template>

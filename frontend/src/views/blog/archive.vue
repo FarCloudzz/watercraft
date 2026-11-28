@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import AuroraBackground from '@/components/ui/AuroraBackground/AuroraBackground.vue'
 import { getBlogStats, getTags } from '@/api/blog'
 import type { BlogStats, BlogTag } from '@/types/blog'
 
@@ -32,8 +31,8 @@ onMounted(async () => {
 </script>
 
 <template>
-  <AuroraBackground>
-    <div class="relative z-10 mx-auto w-full max-w-4xl px-4 pb-24 pt-16">
+  <div class="min-h-screen bg-zinc-50 dark:bg-zinc-950">
+    <div class="mx-auto w-full max-w-4xl px-4 pb-24 pt-16">
       <RouterLink
         to="/blog"
         class="mb-8 inline-flex items-center gap-1.5 text-sm text-zinc-500 transition hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-white"
@@ -120,5 +119,5 @@ onMounted(async () => {
         </section>
       </template>
     </div>
-  </AuroraBackground>
+  </div>
 </template>
