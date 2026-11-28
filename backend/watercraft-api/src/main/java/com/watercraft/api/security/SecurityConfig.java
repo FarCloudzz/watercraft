@@ -48,7 +48,10 @@ public class SecurityConfig {
             "/blog/articles/stats",
             "/blog/articles/slug/**",
             "/blog/categories/**",
-            "/blog/tags"
+            "/blog/tags",
+            // Wiki：列表与按 keyword 阅读；历史版本仍需登录
+            "/wiki/entries",
+            "/wiki/entries/*"
     };
 
     private final ObjectMapper objectMapper;
