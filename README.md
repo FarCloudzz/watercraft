@@ -1,5 +1,8 @@
 # watercraft
 
+[![CI](https://github.com/FarCloudzz/watercraft/actions/workflows/ci.yml/badge.svg)](https://github.com/FarCloudzz/watercraft/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 > 清水（Water）的个人站点 —— **博客 · 知识库 · 作品集 · 后台管理**
 
 `watercraft` 由旧的 [`mySystem_PC/waterWiki`](../mySystem_PC/waterWiki) 重构而来：
@@ -163,5 +166,11 @@ Windows 上 Docker Desktop 需要桌面登录会话，不适合无人值守。
 
 - 分支：`main` 受保护；功能分支 `feat/m1-auth`、`fix/menu-tree`
 - 提交：`feat(menu): 菜单树接口`、`docs(db): 补索引说明`
-- 里程碑打 tag：`v0.1.0-M1`
+- 里程碑 / 生产发布打 tag：`v0.1.0`、`v0.2.0`
 - 数据库改表**只能写 Flyway 迁移**，不用 DBeaver 手工改结构
+
+## License
+
+代码以 [MIT](LICENSE) 协议开源；文章、笔记、图片等**站点内容**的版权归作者所有，不在 MIT 范围内。
+
+变更记录见 [CHANGELOG.md](CHANGELOG.md)，安全问题见 [SECURITY.md](SECURITY.md)。
