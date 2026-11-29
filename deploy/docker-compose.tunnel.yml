@@ -1,0 +1,17 @@
+# 公网访问阶段叠加使用（见 README §8）：
+#   docker compose -f docker-compose.yml -f docker-compose.tunnel.yml up -d
+#
+# 需要先在 .env 里加 CLOUDFLARE_TUNNEL_TOKEN，并在 Cloudflare Zero Trust 里
+# 把 Public Hostname 指向 http://web:80。
+services:
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:?请在 .env 里设置 CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - web
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

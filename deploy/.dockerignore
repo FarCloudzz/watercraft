@@ -1,0 +1,5 @@
+# 这些是部署脚本与密钥，不需要进镜像构建上下文
+.env
+*.tar.gz
+README.md
+scripts/

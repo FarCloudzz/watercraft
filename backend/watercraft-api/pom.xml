@@ -52,4 +52,25 @@
         </plugins>
     </build>
 
+    <profiles>
+        <!--
+            生产镜像专用：把 application-local.yml（含开发库密码）排除在 jar 之外。
+            构建命令：mvn -Pdocker -DskipTests clean package
+            运行时由环境变量 + application.yml 提供数据库连接与 JWT 密钥。
+        -->
+        <profile>
+            <id>docker</id>
+            <build>
+                <resources>
+                    <resource>
+                        <directory>src/main/resources</directory>
+                        <excludes>
+                            <exclude>application-local.yml</exclude>
+                        </excludes>
+                    </resource>
+                </resources>
+            </build>
+        </profile>
+    </profiles>
+
 </project>
