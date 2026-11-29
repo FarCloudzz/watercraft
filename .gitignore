@@ -69,6 +69,11 @@ logs/
 uploads/
 tmp/
 
+# ========== 部署产物与密钥 ==========
+deploy/artifacts/
+deploy/.env
+deploy/*.tar.gz
+
 # ========== OS ==========
 Thumbs.db
 Desktop.ini
