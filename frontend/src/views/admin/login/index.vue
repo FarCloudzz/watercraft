@@ -76,7 +76,7 @@ async function submit() {
 
         <div class="flex items-center justify-between">
           <el-checkbox v-model="remember">记住我</el-checkbox>
-          <span class="text-xs text-zinc-400">默认账号 admin / 123456</span>
+          <span class="text-xs text-zinc-400">仅管理员可登录</span>
         </div>
 
         <el-alert v-if="errorMessage" :title="errorMessage" type="error" :closable="false" show-icon />
