@@ -144,6 +144,20 @@ Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127
 > 如果手机打不开：确认手机和电脑在同一网段（本例 `192.168.31.x`）；
 > 有些路由器开了「AP 隔离 / 访客网络」，会直接禁止设备互访。
 
+## 部署（家用服务器）
+
+当前线上是家里的 **Windows 11 笔记本 + 原生服务**（PostgreSQL 19 + Spring Boot + Caddy），
+重启不需要登录、服务自动恢复。完整说明见 [deploy/windows/README.md](deploy/windows/README.md)。
+
+```powershell
+cd watercraft
+.\deploy\windows\deploy-windows.ps1 -Target watercraft            # 日常发布
+.\deploy\windows\deploy-windows.ps1 -Target watercraft -SkipBuild # 只用现有产物重发
+```
+
+Docker 方案（`deploy/README.md`、`docker-compose.yml`）保留给 Linux 服务器 / 以后迁移；
+Windows 上 Docker Desktop 需要桌面登录会话，不适合无人值守。
+
 ## 约定
 
 - 分支：`main` 受保护；功能分支 `feat/m1-auth`、`fix/menu-tree`
